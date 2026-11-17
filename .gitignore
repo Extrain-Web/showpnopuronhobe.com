@@ -6,4 +6,6 @@
 **/build
 *.tsbuildinfo
 .claude/settings.local.json
+
+# local environment files
 config.bat
