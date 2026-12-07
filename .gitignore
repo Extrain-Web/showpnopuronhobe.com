@@ -10,3 +10,6 @@
 # local environment files
 .env
 .env.local
+
+# local notes with test credentials
+*.local.txt
