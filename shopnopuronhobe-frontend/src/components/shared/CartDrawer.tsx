@@ -96,9 +96,9 @@ const CartDrawer: React.FC = () => {
             <aside
                 role="dialog"
                 aria-label="Shopping cart"
-                className={`fixed top-0 right-0 z-[95] h-full w-full max-w-[390px] bg-white shadow-[-6px_0_28px_rgba(0,0,0,0.16)]
+                className={`fixed top-0 right-0 z-[95] h-full w-full max-w-[390px] bg-white
                     flex flex-col transition-transform duration-300 ease-out
-                    ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
+                    ${isOpen ? 'translate-x-0 shadow-[-6px_0_28px_rgba(0,0,0,0.16)]' : 'translate-x-full'}`}
             >
                 {/* Header */}
                 <div className="flex items-center justify-between px-4 h-[52px] border-b border-gray-200 shrink-0">

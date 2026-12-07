@@ -65,6 +65,7 @@ connectDB()
         await MlmService.getSettings();
         await MlmService.backfillMemberIds();
         await MlmService.backfillVillages();
+        await MlmService.requestForEligible();
         MlmService.startScheduler();
     })
     .catch((err) => console.error('❌ Initial MongoDB connection failed:', err));

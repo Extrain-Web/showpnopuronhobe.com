@@ -98,6 +98,7 @@ const MlmService = {
             s.ranks = ranks;
         }
         await s.save();
+        if (payload.membershipPoints !== undefined) await this.requestForEligible();
         return s;
     },
 
@@ -167,9 +168,15 @@ const MlmService = {
         if (points > 0) {
             const buyer: any = await User.findByIdAndUpdate(order.user, { $inc: { points } }, { new: true }).select('points memberStatus');
             await Order.updateOne({ _id: order._id }, { $set: { pointsAwarded: points } });
-            const canRequest = buyer && ['none', 'rejected'].includes(buyer.memberStatus) && buyer.points >= s.membershipPoints;
+            // Members have no request button: reaching the target sends the request to the admin.
+            const requested = buyer && buyer.points >= s.membershipPoints
+                ? await User.findOneAndUpdate(
+                    { _id: buyer._id, memberStatus: { $in: ['none', 'rejected'] } },
+                    { $set: { memberStatus: 'pending', memberRequestedAt: new Date(), memberRejectReason: '' } },
+                )
+                : null;
             await this.notify(order.user, 'points', `+${points} points added`,
-                `Order ${order.orderId} was delivered. You now have ${buyer?.points ?? points} points.${canRequest ? ' You can now send a membership request!' : ''}`,
+                `Order ${order.orderId} was delivered. You now have ${buyer?.points ?? points} points.${requested ? ' Your membership request was sent to the admin.' : ''}`,
                 '/dashboard/user/membership');
         }
 
@@ -205,6 +212,20 @@ const MlmService = {
         return u;
     },
 
+    /**
+     * Sends the request for everyone who already has enough points but never asked
+     * (accounts from before requests were automatic, or after the target is lowered).
+     * Rejected members are left alone; their next delivered order asks again.
+     */
+    async requestForEligible() {
+        const s: any = await this.getSettings();
+        const r = await User.updateMany(
+            { role: 'user', memberStatus: 'none', points: { $gte: s.membershipPoints } },
+            { $set: { memberStatus: 'pending', memberRequestedAt: new Date() } },
+        );
+        return r.modifiedCount;
+    },
+
     async approveMembership(userId: string) {
         const u: any = await User.findOneAndUpdate(
             { _id: userId, memberStatus: { $in: ['pending', 'none', 'rejected'] } },
@@ -224,7 +245,7 @@ const MlmService = {
             { new: true },
         );
         if (!u) throw new AppError(400, 'Only pending requests can be rejected');
-        await this.notify(u._id, 'membership', 'Membership request rejected', reason ? `Reason: ${reason}. You can request again.` : 'You can request again.', '/dashboard/user/membership');
+        await this.notify(u._id, 'membership', 'Membership request rejected', `${reason ? `Reason: ${reason}. ` : ''}It is sent again automatically after your next delivered order with points.`, '/dashboard/user/membership');
         return u;
     },
 
@@ -470,9 +491,15 @@ const MlmService = {
         const nextTarget = nextRank
             ? (nextLevel === 1 ? { direct: nextRank.directTarget } : { links: this.cumulativeLinks(s, nextLevel!) })
             : null;
-        const pendingWithdraw = await WithdrawRequest.aggregate([
-            { $match: { user: toId(u._id), status: 'pending' } },
-            { $group: { _id: null, total: { $sum: '$amount' } } },
+        const [pendingWithdraw, earned] = await Promise.all([
+            WithdrawRequest.aggregate([
+                { $match: { user: toId(u._id), status: 'pending' } },
+                { $group: { _id: null, total: { $sum: '$amount' } } },
+            ]),
+            WalletTransaction.aggregate([
+                { $match: { user: toId(u._id), type: { $in: EARNING_TYPES } } },
+                { $group: { _id: '$type', total: { $sum: '$amount' } } },
+            ]),
         ]);
 
         return {
@@ -501,6 +528,7 @@ const MlmService = {
             },
             walletBalance: floor2(u.walletBalance),
             totalEarned: floor2(u.totalEarned),
+            earnedByType: Object.fromEntries(EARNING_TYPES.map((t) => [t, floor2(earned.find((e: any) => e._id === t)?.total || 0)])),
             pendingWithdraw: pendingWithdraw[0]?.total || 0,
             withdraw: s.withdraw,
         };

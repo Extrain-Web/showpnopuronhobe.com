@@ -3,8 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
-import { FiAward, FiCopy, FiShare2, FiStar, FiUsers, FiCreditCard, FiCheckCircle, FiClock, FiGift, FiList } from 'react-icons/fi';
-import { useGetMySummaryQuery, useRequestMembershipMutation, useGetMyPointsQuery, errMsg, taka } from '@/redux/api/mlmApi';
+import { FiAward, FiCopy, FiShare2, FiUsers, FiCreditCard, FiGift, FiList } from 'react-icons/fi';
+import { useGetMySummaryQuery, useGetMyPointsQuery, taka } from '@/redux/api/mlmApi';
 import { LINK_COLORS } from '@/components/mlm/GTree';
 
 const Bar = ({ value, max, color = 'var(--color-primary)' }: { value: number; max: number; color?: string }) => {
@@ -28,7 +28,6 @@ const Card = ({ title, icon, children, right }: { title: string; icon: React.Rea
 
 export default function MembershipPage() {
     const { data, isLoading, isError } = useGetMySummaryQuery();
-    const [requestMembership, { isLoading: requesting }] = useRequestMembershipMutation();
 
     if (isLoading) return <div className="p-10 text-center text-gray-400 animate-pulse">Loading…</div>;
     if (isError || !data?.data) return <div className="p-10 text-center text-red-500">Could not load your membership details.</div>;
@@ -36,7 +35,6 @@ export default function MembershipPage() {
     const s = data.data;
     // ?ref=username reads better when shared; the code is the fallback for accounts without one.
     const link = typeof window !== 'undefined' ? `${window.location.origin}/register?ref=${encodeURIComponent(s.username || s.referralCode)}` : '';
-    const canRequest = (s.memberStatus === 'none' || s.memberStatus === 'rejected') && s.points >= s.membershipPoints;
 
     const copy = async () => {
         try { await navigator.clipboard.writeText(link); toast.success('Referral link copied'); } catch { toast.error('Could not copy — select the link and copy it'); }
@@ -44,10 +42,6 @@ export default function MembershipPage() {
     const share = async () => {
         if (navigator.share) { try { await navigator.share({ title: 'Swapno Puron Hobe', text: 'Join my team on Swapno Puron Hobe', url: link }); } catch { /* cancelled */ } }
         else copy();
-    };
-    const onRequest = async () => {
-        try { await requestMembership().unwrap(); toast.success('Request sent. Admin will review it.'); }
-        catch (e) { toast.error(errMsg(e)); }
     };
 
     const bonusDone = s.referralBonus.paidCount > 0 && !s.referralBonus.repeat;
@@ -61,7 +55,7 @@ export default function MembershipPage() {
                     <p className="text-sm text-blue-100">Member ID #{s.memberId}</p>
                     <h2 className="text-2xl font-bold">{s.name}</h2>
                     <div className="flex flex-wrap gap-2 mt-2">
-                        <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-400 text-[#0b2a5b]">{s.rank ? `Rank ${s.rank} · ${s.rankName}` : s.memberStatus === 'active' ? 'L-1 · New Member' : 'Customer'}</span>
+                        <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-400 text-[#0b2a5b]">{s.rank ? `Rank ${s.rank} · ${s.rankName}` : s.memberStatus === 'active' ? 'L-1 · New Member' : s.memberStatus === 'pending' ? 'Waiting for admin approval' : 'Customer'}</span>
                         {s.sponsor && <span className="text-xs px-3 py-1 rounded-full bg-white/15">Sponsor: {s.sponsor.name} (#{s.sponsor.memberId})</span>}
                     </div>
                 </div>
@@ -76,31 +70,6 @@ export default function MembershipPage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                {/* Points & membership */}
-                <Card title="Points & Membership" icon={<FiStar className="text-amber-500" />}>
-                    <div className="flex items-end justify-between mb-2">
-                        <p className="text-3xl font-extrabold text-gray-800">{s.points}<span className="text-base text-gray-400 font-semibold"> / {s.membershipPoints} points</span></p>
-                        <p className="text-sm text-gray-500">≈ {taka(s.points * s.pointValue)}</p>
-                    </div>
-                    <Bar value={s.points} max={s.membershipPoints} color="#f59e0b" />
-                    <p className="text-xs text-gray-500 mt-2">1 point = {taka(s.pointValue)}. Points are added when your order is delivered.</p>
-
-                    <div className="mt-4">
-                        {s.memberStatus === 'active' && <p className="flex items-center gap-2 text-green-700 font-semibold text-sm"><FiCheckCircle /> You are an Active member</p>}
-                        {s.memberStatus === 'pending' && <p className="flex items-center gap-2 text-amber-700 font-semibold text-sm"><FiClock /> Your membership request is waiting for admin approval</p>}
-                        {(s.memberStatus === 'none' || s.memberStatus === 'rejected') && (
-                            <>
-                                {s.memberStatus === 'rejected' && <p className="text-xs text-red-600 mb-2">Your last request was rejected{s.memberRejectReason ? `: ${s.memberRejectReason}` : ''}. You can request again.</p>}
-                                <button onClick={onRequest} disabled={!canRequest || requesting}
-                                    className="w-full py-2.5 rounded-lg font-bold text-sm bg-[var(--color-primary)] text-[var(--color-primary-foreground)] disabled:opacity-40">
-                                    {requesting ? 'Sending…' : 'Membership Request'}
-                                </button>
-                                {!canRequest && <p className="text-xs text-gray-500 mt-2 text-center">Earn {s.membershipPoints - s.points} more points to request membership.</p>}
-                            </>
-                        )}
-                    </div>
-                </Card>
-
                 {/* Referral bonus */}
                 <Card title="Referral Bonus" icon={<FiGift className="text-rose-500" />}>
                     <div className="flex items-end justify-between mb-2">

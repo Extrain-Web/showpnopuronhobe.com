@@ -7,20 +7,16 @@ import { useAppSelector, useAppDispatch } from '@/redux/hooks';
 import { logout } from '@/redux/slices/authSlice';
 import {
     FiGrid,
-    FiShoppingBag,
-    FiUser,
     FiLogOut,
     FiMenu,
     FiX,
     FiChevronRight,
     FiChevronLeft,
     FiHome,
-    FiPackage,
-    FiHeart,
-    FiStar,
-    FiShare2,
-    FiCreditCard,
-    FiAward,
+    FiUserPlus,
+    FiUsers,
+    FiTrendingUp,
+    FiMapPin,
 } from 'react-icons/fi';
 import BrandLogo from '@/components/shared/BrandLogo';
 import NotificationBell from '@/components/mlm/NotificationBell';
@@ -32,15 +28,13 @@ interface NavItem {
     icon: React.ElementType;
 }
 
+// Everything else is on the dashboard's icon grid (MemberIconGrid).
 const navItems: NavItem[] = [
     { label: 'Dashboard', href: '/dashboard/user', icon: FiGrid },
-    { label: 'Membership', href: '/dashboard/user/membership', icon: FiStar },
-    { label: 'G-Tree', href: '/dashboard/user/g-tree', icon: FiShare2 },
-    { label: 'Wallet', href: '/dashboard/user/wallet', icon: FiCreditCard },
-    { label: 'Leaderboard', href: '/dashboard/user/leaderboard', icon: FiAward },
-    { label: 'My Orders', href: '/dashboard/user/orders', icon: FiShoppingBag },
-    { label: 'Wishlist', href: '/dashboard/user/wishlist', icon: FiHeart },
-    { label: 'Profile', href: '/dashboard/user/profile', icon: FiUser },
+    { label: 'Refer Commission', href: '/dashboard/user/commission/refer', icon: FiUserPlus },
+    { label: 'Club Commission', href: '/dashboard/user/commission/club', icon: FiUsers },
+    { label: 'Royalty Commission', href: '/dashboard/user/commission/royalty', icon: FiTrendingUp },
+    { label: 'Dealer Commission', href: '/dashboard/user/commission/dealer', icon: FiMapPin },
 ];
 
 const UserLayout = ({ children }: { children: React.ReactNode }) => {
@@ -49,7 +43,6 @@ const UserLayout = ({ children }: { children: React.ReactNode }) => {
     const router = useRouter();
     const dispatch = useAppDispatch();
     const { user } = useAppSelector((state) => state.auth);
-    const wishlistCount = useAppSelector((state: any) => state.wishlist.totalItems);
     const { logoUrl } = useTheme();
     const avatarUrl = (user as any)?.avatar as string | undefined;
 
@@ -164,12 +157,7 @@ const UserLayout = ({ children }: { children: React.ReactNode }) => {
                                         >
                                             <item.icon size={18} />
                                             <span className="flex-1">{item.label}</span>
-                                            {item.label === 'Wishlist' && wishlistCount > 0 && (
-                                                <span className="ml-auto min-w-[20px] h-5 px-1.5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
-                                                    {wishlistCount}
-                                                </span>
-                                            )}
-                                            {isActive(item.href) && item.label !== 'Wishlist' && (
+                                            {isActive(item.href) && (
                                                 <FiChevronRight size={14} className="ml-auto" />
                                             )}
                                         </Link>
@@ -193,7 +181,7 @@ const UserLayout = ({ children }: { children: React.ReactNode }) => {
                     {mobileMenuOpen && (
                         <>
                             <div
-                                className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 lg:hidden"
+                                className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 lg:hidden"
                                 onClick={() => setMobileMenuOpen(false)}
                             ></div>
                             <div className="fixed left-0 top-0 bottom-0 w-72 bg-white z-50 lg:hidden shadow-2xl overflow-y-auto">
@@ -231,11 +219,6 @@ const UserLayout = ({ children }: { children: React.ReactNode }) => {
                                         >
                                             <item.icon size={18} />
                                             <span className="flex-1">{item.label}</span>
-                                            {item.label === 'Wishlist' && wishlistCount > 0 && (
-                                                <span className="min-w-[20px] h-5 px-1.5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
-                                                    {wishlistCount}
-                                                </span>
-                                            )}
                                         </Link>
                                     ))}
                                     <div className="h-px bg-gray-100 my-2"></div>

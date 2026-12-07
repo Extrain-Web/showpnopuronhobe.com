@@ -102,7 +102,7 @@ export default function MembersTable({ pendingOnly = false }: { pendingOnly?: bo
                                         {pendingOnly && u.memberRequestedAt && <p className="text-[11px] text-amber-600">Requested {new Date(u.memberRequestedAt).toLocaleString()}</p>}
                                     </td>
                                     <td className="p-2 text-xs text-gray-500">{u.referredBy ? `${memberName(u.referredBy)} (#${u.referredBy.memberId})` : '—'}</td>
-                                    <td className={`p-2 text-center font-bold ${u.points >= membershipPoints ? 'text-green-700' : 'text-gray-600'}`}>{u.points}</td>
+                                    <td className={`p-2 text-center font-bold ${u.points >= membershipPoints ? 'text-green-700' : 'text-gray-600'}`}>{u.points} / {membershipPoints}</td>
                                     <td className="p-2 text-center"><span className={`text-xs font-bold px-2 py-0.5 rounded-full ${st.cls}`}>{st.label}</span></td>
                                     <td className="p-2 text-center text-xs">{rankName(u.rank)}</td>
                                     <td className="p-2 text-center">{u.directActiveCount} / {u.teamActiveCount}</td>
