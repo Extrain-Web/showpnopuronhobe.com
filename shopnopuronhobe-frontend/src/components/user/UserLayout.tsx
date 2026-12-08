@@ -34,7 +34,7 @@ const navItems: NavItem[] = [
     { label: 'Refer Commission', href: '/dashboard/user/commission/refer', icon: FiUserPlus },
     { label: 'Club Commission', href: '/dashboard/user/commission/club', icon: FiUsers },
     { label: 'Royalty Commission', href: '/dashboard/user/commission/royalty', icon: FiTrendingUp },
-    { label: 'Dealer Commission', href: '/dashboard/user/commission/dealer', icon: FiMapPin },
+    { label: 'Dealership', href: '/dashboard/user/commission/dealer', icon: FiMapPin },
 ];
 
 const UserLayout = ({ children }: { children: React.ReactNode }) => {

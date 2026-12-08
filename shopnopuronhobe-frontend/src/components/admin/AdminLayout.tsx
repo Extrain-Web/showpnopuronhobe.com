@@ -56,6 +56,8 @@ const MENU: MenuItem[] = [
             { name: 'Members', href: '/dashboard/admin/mlm/members' },
             { name: 'Withdraw Requests', href: '/dashboard/admin/mlm/withdraws' },
             { name: 'Rank Club', href: '/dashboard/admin/mlm/club' },
+            { name: 'Royalty', href: '/dashboard/admin/mlm/royalty' },
+            { name: 'Dealerships', href: '/dashboard/admin/mlm/dealers' },
             { name: 'G-Tree', href: '/dashboard/admin/mlm/tree' },
             { name: 'Transactions', href: '/dashboard/admin/mlm/transactions' },
             { name: 'Villages', href: '/dashboard/admin/mlm/villages' },

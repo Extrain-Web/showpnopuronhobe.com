@@ -68,6 +68,8 @@ export const TX_TYPES = [
     'referral_bonus',     // ৳400 for completing the referral target
     'generation',         // share of an upline's generation commission
     'club',               // Rank Club distribution
+    'royalty',            // monthly share of company profit for rank holders
+    'dealer',             // monthly commission of a dealership
     'withdraw',           // money moved out of the wallet for a withdraw request
     'withdraw_refund',    // rejected withdraw returned to the wallet
     'adjustment',         // manual admin correction
@@ -145,7 +147,7 @@ export const CompanyEarning = model('CompanyEarning', companyEarningSchema);
 // ── Member notifications ──────────────────────────────────────────
 const notificationSchema = new Schema({
     user: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    type: { type: String, default: 'info' },             // membership, bonus, generation, club, rank, withdraw, points
+    type: { type: String, default: 'info' },             // membership, bonus, generation, club, royalty, dealer, rank, withdraw, points
     title: { type: String, required: true },
     message: { type: String, default: '' },
     link: { type: String, default: '' },

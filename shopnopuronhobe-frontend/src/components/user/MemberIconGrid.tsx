@@ -13,7 +13,7 @@ const ITEMS: { label: string; href: string; icon: React.ElementType; from: strin
     { label: 'Generation', href: '/dashboard/user/commission/generation', icon: FiGitBranch, from: '#0ea5e9', to: '#22d3ee' },
     { label: 'Club', href: '/dashboard/user/commission/club', icon: FiUsers, from: '#6366f1', to: '#a855f7' },
     { label: 'Royalty', href: '/dashboard/user/commission/royalty', icon: FiTrendingUp, from: '#d97706', to: '#fbbf24' },
-    { label: 'Dealer', href: '/dashboard/user/commission/dealer', icon: FiMapPin, from: '#0f766e', to: '#34d399' },
+    { label: 'Dealership', href: '/dashboard/user/commission/dealer', icon: FiMapPin, from: '#0f766e', to: '#34d399' },
     { label: 'Wallet', href: '/dashboard/user/wallet', icon: FiCreditCard, from: '#16a34a', to: '#4ade80' },
     { label: 'Membership', href: '/dashboard/user/membership', icon: FiStar, from: '#1d4ed8', to: '#60a5fa' },
     { label: 'G-Tree', href: '/dashboard/user/g-tree', icon: FiShare2, from: '#0891b2', to: '#2dd4bf' },

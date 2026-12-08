@@ -3,6 +3,7 @@ import catchAsync from '../../utils/catchAsync';
 import sendResponse from '../../utils/sendResponse';
 import AppError from '../../utils/AppError';
 import MlmService from './mlm.service';
+import PayoutService from './payout.service';
 
 const ok = (res: Response, message: string, data?: any, meta?: any) =>
     sendResponse(res, { statusCode: 200, success: true, message, data, meta });
@@ -44,6 +45,8 @@ const MlmController = {
         const w = await MlmService.requestWithdraw(req.user!.userId, req.body);
         sendResponse(res, { statusCode: 201, success: true, message: 'Withdraw request sent', data: w });
     }),
+    myDealerships: catchAsync(async (req, res) => ok(res, 'Dealerships fetched', await PayoutService.myDealerships(req.user!.userId))),
+    findDealers: catchAsync(async (req, res) => ok(res, 'Dealers fetched', await PayoutService.findDealers(req.query))),
     tree: catchAsync(async (req, res) => ok(res, 'Tree fetched', await MlmService.getTree(req.user!.userId, isAdmin(req), req.query.node as string | undefined))),
     treeSearch: catchAsync(async (req, res) => ok(res, 'Search results', await MlmService.searchTree(req.user!.userId, isAdmin(req), req.query.q as string))),
 
@@ -68,6 +71,16 @@ const MlmController = {
     }),
     club: catchAsync(async (_req, res) => ok(res, 'Rank Club fetched', await MlmService.adminGetClub())),
     distributeClub: catchAsync(async (_req, res) => ok(res, 'Rank Club distributed', await MlmService.distributeClub('manual'))),
+    royalty: catchAsync(async (_req, res) => ok(res, 'Royalty fetched', await PayoutService.adminGetRoyalty())),
+    distributeRoyalty: catchAsync(async (req, res) => ok(res, 'Royalty paid', await PayoutService.distributeRoyalty(req.body))),
+    dealers: catchAsync(async (req, res) => {
+        const r = await PayoutService.adminListDealers(req.query);
+        ok(res, 'Dealerships fetched', r.data, r.meta);
+    }),
+    addDealer: catchAsync(async (req, res) => ok(res, 'Dealership added', await PayoutService.adminAddDealer(req.body))),
+    updateDealer: catchAsync(async (req, res) => ok(res, 'Dealership updated', await PayoutService.adminUpdateDealer(req.params.id, req.body || {}))),
+    deleteDealer: catchAsync(async (req, res) => ok(res, 'Dealership removed', await PayoutService.adminDeleteDealer(req.params.id))),
+    payDealers: catchAsync(async (req, res) => ok(res, 'Dealer commission paid', await PayoutService.payDealers(req.body || {}))),
     reports: catchAsync(async (_req, res) => ok(res, 'Reports fetched', await MlmService.adminReports())),
     adminVillages: catchAsync(async (req, res) => {
         const r = await MlmService.adminListVillages(req.query);

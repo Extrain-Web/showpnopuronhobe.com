@@ -3,16 +3,17 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
-import { FiArrowLeft, FiClock, FiList } from 'react-icons/fi';
+import { FiArrowLeft, FiList } from 'react-icons/fi';
 import { useGetMySummaryQuery, useGetMyTransactionsQuery, taka } from '@/redux/api/mlmApi';
+import DealerInfo from '@/components/mlm/DealerInfo';
 
-// txType is the wallet transaction type; without one the commission has no rules yet.
-const COMMISSIONS: Record<string, { title: string; txType?: string; about: string }> = {
+// txType is the wallet transaction type.
+const COMMISSIONS: Record<string, { title: string; txType: string; about: string }> = {
     refer: { title: 'Refer Commission', txType: 'referral_bonus', about: 'Earned when the people you referred become Active members.' },
     generation: { title: 'Generation Commission', txType: 'generation', about: 'Your share when someone in your team earns a referral bonus.' },
     club: { title: 'Club Commission', txType: 'club', about: 'Your share of the Rank Club fund, paid by rank.' },
-    royalty: { title: 'Royalty Commission', about: 'Royalty Commission has not started yet.' },
-    dealer: { title: 'Dealer Commission', about: 'Dealer Commission has not started yet.' },
+    royalty: { title: 'Royalty Commission', txType: 'royalty', about: 'A monthly commission for rank achievers, from the company profit.' },
+    dealer: { title: 'Dealership', txType: 'dealer', about: 'The commission of your dealership areas.' },
 };
 
 export default function CommissionPage() {
@@ -23,19 +24,14 @@ export default function CommissionPage() {
     return (
         <div className="space-y-5">
             <Link href="/dashboard/user" className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-gray-800"><FiArrowLeft /> Dashboard</Link>
-            {c.txType ? <Earnings key={type} title={c.title} about={c.about} txType={c.txType} /> : (
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-10 text-center">
-                    <FiClock size={36} className="mx-auto mb-3 text-amber-500" />
-                    <h1 className="text-lg font-bold text-gray-800">{c.title}</h1>
-                    <p className="text-sm font-bold text-amber-600 mt-1">Coming soon</p>
-                    <p className="text-sm text-gray-500 mt-1">{c.about}</p>
-                </div>
-            )}
+            <Earnings key={type} title={c.title} about={c.about} txType={c.txType}>
+                {type === 'dealer' && <DealerInfo />}
+            </Earnings>
         </div>
     );
 }
 
-function Earnings({ title, about, txType }: { title: string; about: string; txType: string }) {
+function Earnings({ title, about, txType, children }: { title: string; about: string; txType: string; children?: React.ReactNode }) {
     const [page, setPage] = useState(1);
     const { data: sum } = useGetMySummaryQuery();
     const { data, isFetching, isError } = useGetMyTransactionsQuery({ page, type: txType });
@@ -51,6 +47,8 @@ function Earnings({ title, about, txType }: { title: string; about: string; txTy
                 <p className="text-xs text-blue-100 mt-1">Total earned · {meta?.total ?? 0} payments</p>
                 <p className="text-sm text-blue-100 mt-3">{about}</p>
             </div>
+
+            {children}
 
             <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
                 <h2 className="font-bold text-gray-800 flex items-center gap-2 mb-3"><FiList className="text-[var(--color-primary)]" /> History</h2>

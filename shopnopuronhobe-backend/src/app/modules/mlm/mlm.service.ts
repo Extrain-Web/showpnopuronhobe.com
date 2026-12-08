@@ -7,6 +7,7 @@ import {
     MlmSettings, DEFAULT_RANKS, WalletTransaction, WithdrawRequest,
     ClubFund, ClubDistribution, CompanyEarning, Notification, Village, villageKey,
 } from './mlm.model';
+import { DealerPayment } from './payout.model';
 
 /* ════════════════════════════════════════════════════════════════
  *  Reward engine
@@ -19,10 +20,12 @@ import {
  *  Every delivered order ──▶ contribution to the Rank Club fund
  *  Rank Club fund ──(schedule / admin)──▶ split over all rank holders by rank %
  *
+ *  Royalty and dealer commissions are set and paid by the admin, see payout.service.ts.
+ *
  *  An empty rank's share always goes to the company.
  * ════════════════════════════════════════════════════════════════ */
 
-const EARNING_TYPES = ['referral_bonus', 'generation', 'club'];
+const EARNING_TYPES = ['referral_bonus', 'generation', 'club', 'royalty', 'dealer'];
 const toId = (id: any) => new Types.ObjectId(String(id));
 const floor2 = (n: number) => Math.floor(n * 100) / 100;
 const fullName = (u: any) => [u?.firstName, u?.lastName].filter((p) => p && p !== '.').join(' ').trim();
@@ -440,7 +443,8 @@ const MlmService = {
         if (!/^01\d{9}$/.test(accountNumber)) throw new AppError(400, 'Enter a valid 11-digit mobile number');
 
         const u: any = await User.findOneAndUpdate(
-            { _id: userId, memberStatus: 'active', walletBalance: { $gte: amount } },
+            // A dealer may be a plain customer; what he was paid must be withdrawable.
+            { _id: userId, walletBalance: { $gte: amount }, ...((await DealerPayment.exists({ user: userId })) ? {} : { memberStatus: 'active' }) },
             { $inc: { walletBalance: -amount } },
             { new: true },
         );

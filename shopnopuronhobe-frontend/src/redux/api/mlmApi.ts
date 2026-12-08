@@ -72,6 +72,37 @@ export const mlmApi = baseApi.injectEndpoints({
             query: () => ({ url: '/mlm/admin/club/distribute', method: 'POST' }),
             invalidatesTags: ['MlmAdmin', 'Mlm'],
         }),
+        getRoyalty: builder.query<any, void>({ query: () => '/mlm/admin/royalty', providesTags: ['MlmAdmin'] }),
+        distributeRoyalty: builder.mutation<any, { month: string; note?: string; amounts: { rank: number; amount: number }[] }>({
+            query: (body) => ({ url: '/mlm/admin/royalty/distribute', method: 'POST', body }),
+            invalidatesTags: ['MlmAdmin', 'Mlm'],
+        }),
+        getDealers: builder.query<any, Record<string, any>>({
+            query: (params) => ({ url: '/mlm/admin/dealers', params }),
+            providesTags: ['MlmAdmin'],
+        }),
+        addDealer: builder.mutation<any, any>({
+            query: (body) => ({ url: '/mlm/admin/dealers', method: 'POST', body }),
+            invalidatesTags: ['MlmAdmin', 'Mlm'],
+        }),
+        updateDealer: builder.mutation<any, { id: string; user?: string; amount?: number; active?: boolean }>({
+            query: ({ id, ...body }) => ({ url: `/mlm/admin/dealers/${id}`, method: 'PATCH', body }),
+            invalidatesTags: ['MlmAdmin', 'Mlm'],
+        }),
+        deleteDealer: builder.mutation<any, string>({
+            query: (id) => ({ url: `/mlm/admin/dealers/${id}`, method: 'DELETE' }),
+            invalidatesTags: ['MlmAdmin', 'Mlm'],
+        }),
+        // Without an id, every dealership still due for the month is paid.
+        payDealers: builder.mutation<any, { month: string; id?: string }>({
+            query: (body) => ({ url: '/mlm/admin/dealers/pay', method: 'POST', body }),
+            invalidatesTags: ['MlmAdmin', 'Mlm'],
+        }),
+        getMyDealerships: builder.query<any, void>({ query: () => '/mlm/me/dealerships', providesTags: ['Mlm'] }),
+        findDealers: builder.query<any, { division: string; district: string }>({
+            query: (params) => ({ url: '/mlm/dealers', params }),
+            providesTags: ['Mlm'],
+        }),
         getMlmReports: builder.query<any, void>({ query: () => '/mlm/admin/reports', providesTags: ['MlmAdmin'] }),
         getMyPoints: builder.query<any, void>({ query: () => '/mlm/me/points', providesTags: ['Mlm'] }),
         // Villages of one district (public — used on the registration form).
@@ -118,6 +149,15 @@ export const {
     useGetMlmTransactionsQuery,
     useGetClubQuery,
     useDistributeClubMutation,
+    useGetRoyaltyQuery,
+    useDistributeRoyaltyMutation,
+    useGetDealersQuery,
+    useAddDealerMutation,
+    useUpdateDealerMutation,
+    useDeleteDealerMutation,
+    usePayDealersMutation,
+    useGetMyDealershipsQuery,
+    useFindDealersQuery,
     useGetMlmReportsQuery,
     useGetMyPointsQuery,
     useGetVillagesQuery,
@@ -129,10 +169,19 @@ export const {
 
 export const errMsg = (e: any, fallback = 'Something went wrong') => e?.data?.message || e?.message || fallback;
 export const taka = (n: number | undefined) => `৳${Number(n || 0).toLocaleString('en-BD', { maximumFractionDigits: 2 })}`;
+/** "2026-12" → "December 2026" */
+export const monthLabel = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+/** The given month and the 11 before it, newest first. */
+export const lastMonths = (from: string) => {
+    const [y, m] = from.split('-').map(Number);
+    return Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(y, m - 1 - i, 1)).toISOString().slice(0, 7));
+};
 export const TX_LABELS: Record<string, string> = {
     referral_bonus: 'Referral Bonus',
     generation: 'Generation Commission',
     club: 'Rank Club',
+    royalty: 'Royalty Commission',
+    dealer: 'Dealer Commission',
     withdraw: 'Withdraw',
     withdraw_refund: 'Withdraw Refund',
     adjustment: 'Admin Adjustment',

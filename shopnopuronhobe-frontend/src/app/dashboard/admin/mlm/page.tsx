@@ -30,6 +30,8 @@ export default function MlmOverviewPage() {
                 <Stat label="Referral bonus paid" value={taka(r.paid.referral_bonus)} tone="blue" />
                 <Stat label="Generation commission paid" value={taka(r.paid.generation)} tone="blue" />
                 <Stat label="Rank Club paid" value={taka(r.paid.club)} tone="purple" />
+                <Link href="/dashboard/admin/mlm/royalty"><Stat label="Royalty paid →" value={taka(r.paid.royalty)} tone="purple" /></Link>
+                <Link href="/dashboard/admin/mlm/dealers"><Stat label="Dealer commission paid →" value={taka(r.paid.dealer)} tone="blue" /></Link>
                 <Stat label="Money in member wallets" value={taka(r.walletsTotal)} tone="green" />
             </div>
 
