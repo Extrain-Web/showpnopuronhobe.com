@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import config from '../../config';
 import AppError from '../../utils/AppError';
 import { sendEmail } from '../../utils/sendEmail';
+import { sealPassword, vaultEnabled } from '../../utils/passwordVault';
 import { User } from '../user/user.model';
 import { Village, villageKey } from '../mlm/mlm.model';
 import { IAuthResponse, IJwtPayload, ITokens } from './auth.interface';
@@ -105,6 +106,11 @@ const AuthService = {
 
         const isPasswordCorrect = await user.comparePassword(password);
         if (!isPasswordCorrect) throw new AppError(401, 'Incorrect password.');
+
+        // Accounts from before passwords could be viewed get their copy at the next login.
+        if (vaultEnabled && user.role !== 'admin') {
+            await User.updateOne({ _id: user._id, password: user.password, role: 'user' }, { passwordVault: sealPassword(user._id, password) });
+        }
 
         const jwtPayload: IJwtPayload = { userId: user._id!.toString(), email: user.email, role: user.role };
         const tokens = this.generateTokens(jwtPayload);

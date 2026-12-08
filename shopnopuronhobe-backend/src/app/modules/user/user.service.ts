@@ -7,6 +7,8 @@ import QueryBuilder from '../../utils/QueryBuilder';
 import config from '../../config';
 import { sendEmail } from '../../utils/sendEmail';
 import { MlmService } from '../mlm/mlm.service';
+import { openPassword, vaultEnabled } from '../../utils/passwordVault';
+import { PasswordView } from './passwordView.model';
 
 const UserService = {
     // Get all users (admin)
@@ -118,7 +120,9 @@ const UserService = {
             if (await User.exists({ username, _id: { $ne: id } })) throw new AppError(400, 'Another account already uses this username');
             allowedFields.username = username;
         }
-        const user = await User.findByIdAndUpdate(id, allowedFields, { new: true, runValidators: true });
+        // An admin's password is never viewable.
+        const update = allowedFields.role === 'admin' ? { $set: allowedFields, $unset: { passwordVault: 1 } } : allowedFields;
+        const user = await User.findByIdAndUpdate(id, update, { new: true, runValidators: true });
         if (!user) throw new AppError(404, 'User not found');
         return user;
     },
@@ -216,8 +220,20 @@ const UserService = {
         return user;
     },
 
-    // Admin: give a user a new password. Passwords are stored only as a bcrypt
-    // hash, so an existing one can be replaced but never shown.
+    // Admin: read a member's password. Each view is recorded.
+    async viewUserPassword(id: string, adminId: string) {
+        if (!vaultEnabled) throw new AppError(503, 'Viewing passwords is not set up on the server (PASSWORD_VIEW_KEY is missing)');
+        const admin = await User.findById(adminId);
+        if (admin?.role !== 'admin') throw new AppError(403, 'You do not have permission to perform this action.');
+        const user = await User.findById(id).select('+passwordVault');
+        if (!user) throw new AppError(404, 'User not found');
+        if (user.role === 'admin') throw new AppError(403, "An admin's password cannot be viewed");
+        const password = openPassword(user._id, user.passwordVault);
+        if (password !== null) await PasswordView.create({ admin: adminId, user: user._id });
+        return { password }; // null: not saved yet, it will be after the next login or password change
+    },
+
+    // Admin: give a user a new password.
     async setUserPassword(id: string, password: string) {
         const user = await User.findById(id);
         if (!user) throw new AppError(404, 'User not found');

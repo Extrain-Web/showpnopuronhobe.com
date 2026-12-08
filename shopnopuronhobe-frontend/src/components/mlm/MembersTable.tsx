@@ -122,7 +122,7 @@ export default function MembersTable({ pendingOnly = false }: { pendingOnly?: bo
                                                 <>
                                                     <Link href={`/dashboard/admin/mlm/tree?node=${u._id}`} className="p-1.5 rounded bg-blue-50 text-blue-700" title="View G-Tree"><FiShare2 /></Link>
                                                     <button disabled={busy === u._id} onClick={() => onAdjust(u)} className="p-1.5 rounded bg-amber-50 text-amber-700" title="Adjust wallet"><FiDollarSign /></button>
-                                                    <button onClick={() => setPasswordUser(u)} className="p-1.5 rounded bg-gray-100 text-gray-700" title="Change password"><FiKey /></button>
+                                                    <button onClick={() => setPasswordUser(u)} className="p-1.5 rounded bg-gray-100 text-gray-700" title="View or change password"><FiKey /></button>
                                                 </>
                                             )}
                                         </div>

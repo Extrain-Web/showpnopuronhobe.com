@@ -5,14 +5,14 @@ import toast from 'react-hot-toast';
 import { FiCopy, FiKey, FiRefreshCw } from 'react-icons/fi';
 import { useSetUserPasswordMutation } from '@/redux/api/userApi';
 import { Btn, Field, Modal, inputStyle, T } from './ui';
+import PasswordReveal from './PasswordReveal';
 
 // No 0/O, 1/l/I: the admin often reads this out over the phone.
 const CHARS = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const generate = () => Array.from(crypto.getRandomValues(new Uint32Array(10)), n => CHARS[n % CHARS.length]).join('');
 
 /**
- * Admin sets a new password for a user. Old passwords are stored only as a hash
- * and cannot be shown; the new one is visible here until the window is closed.
+ * Admin views a user's current password or sets a new one.
  * Render it only while a user is selected, so every opening starts clean.
  */
 export default function ChangePasswordModal({ user, onClose }: { user: any; onClose: () => void }) {
@@ -40,7 +40,7 @@ export default function ChangePasswordModal({ user, onClose }: { user: any; onCl
         <Modal
             open
             onClose={onClose}
-            title={`Change password: ${name}`}
+            title={`Password: ${name}`}
             footer={saved ? <Btn variant="primary" onClick={onClose}>Done</Btn> : (
                 <>
                     <Btn onClick={onClose}>Cancel</Btn>
@@ -54,6 +54,7 @@ export default function ChangePasswordModal({ user, onClose }: { user: any; onCl
                 <p style={{ margin: 0, fontSize: '13px', color: T.body }}>
                     {[user.memberId && `#${user.memberId}`, user.phone, user.email].filter(Boolean).join(' · ')}
                 </p>
+                {!saved && <Field label="Current password"><PasswordReveal userId={user._id} /></Field>}
                 <Field label="New password" hint="min 6 characters">
                     <div style={{ display: 'flex', gap: '8px' }}>
                         <input aria-label="New password" style={{ ...inputStyle, flex: 1, minWidth: 0, fontFamily: 'monospace' }} value={password} readOnly={saved}
@@ -65,8 +66,8 @@ export default function ChangePasswordModal({ user, onClose }: { user: any; onCl
                 </Field>
                 <p style={{ margin: 0, fontSize: '12.5px', color: saved ? '#B45309' : T.faint }}>
                     {saved
-                        ? 'Give this password to the user now. It cannot be seen again after you close this window.'
-                        : 'The old password stops working and the user is logged out everywhere. Saved passwords cannot be viewed, only replaced.'}
+                        ? 'Give this password to the user now.'
+                        : 'If you change it, the old password stops working and the user is logged out everywhere.'}
                 </p>
             </div>
         </Modal>

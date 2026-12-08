@@ -60,6 +60,9 @@ export interface IUser extends Document {
     // Logins from before this moment are refused (set when an admin changes the password)
     sessionsRevokedAt?: Date;
 
+    // Encrypted copy of the password that an admin can view (see utils/passwordVault)
+    passwordVault?: string;
+
     // Password reset
     passwordResetToken?: string;
     passwordResetExpires?: Date;

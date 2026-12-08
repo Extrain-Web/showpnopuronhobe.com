@@ -8,6 +8,7 @@ import { FiArrowLeft, FiEdit3, FiKey, FiUserX } from 'react-icons/fi';
 import { useGetAdminUserByIdQuery, useUpdateUserMutation } from '@/redux/api/userApi';
 import { BD_DIVISIONS, BD_LOCATIONS } from '@/data/bdLocations';
 import ChangePasswordModal from '@/components/admin/ChangePasswordModal';
+import PasswordReveal from '@/components/admin/PasswordReveal';
 import { Btn, Card, CardHeader, EmptyState, Field, Modal, PageHeader, PageShell, Spinner, inputStyle, T } from '@/components/admin/ui';
 
 // Accounts registered with only a phone number get a made-up address on this domain.
@@ -128,9 +129,9 @@ export default function UserDetailsPage() {
                         {sponsor && <Link href={`/dashboard/admin/customers/${sponsor._id}`} style={{ color: '#2563EB' }}>{fullName(sponsor)} (#{sponsor.memberId})</Link>}
                     </Row>
                     <Row label="Password">
-                        <span style={{ fontWeight: 400, color: T.body }}>
-                            {user.role === 'admin' ? 'Encrypted. Admins change their own password.' : 'Encrypted, cannot be shown. Use “Change password” to set a new one.'}
-                        </span>
+                        {user.role === 'admin'
+                            ? <span style={{ fontWeight: 400, color: T.body }}>Admin passwords cannot be viewed.</span>
+                            : <PasswordReveal key={`${user._id}-${changingPassword}`} userId={user._id} />}
                     </Row>
                     <Row label="Registered">{dateTime(user.createdAt)}</Row>
                 </Card>

@@ -1,6 +1,7 @@
 import { Schema, model } from 'mongoose';
 import bcrypt from 'bcryptjs';
 import config from '../../config';
+import { sealPassword } from '../../utils/passwordVault';
 import { IUser, IUserMethods, UserModel } from './user.interface';
 
 const shippingAddressSchema = new Schema({
@@ -85,6 +86,7 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
         passwordResetToken: String,
         passwordResetExpires: Date,
         passwordChangedAt: Date,
+        passwordVault: { type: String, select: false },
         sessionsRevokedAt: Date,
     },
     {
@@ -93,6 +95,7 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
             virtuals: true,
             transform: function (doc, ret) {
                 delete ret.password;
+                delete ret.passwordVault;
                 delete ret.passwordResetToken;
                 delete ret.passwordResetExpires;
                 delete ret.__v;
@@ -123,6 +126,9 @@ userSchema.pre('save', async function (next) {
     if (!this.referralCode) this.referralCode = `SPH${this.memberId}`;
 
     if (!this.isModified('password')) return next();
+    // Never for admins, nor for the random placeholder of an invited account.
+    const viewable = this.role !== 'admin' && !(this.isNew && this.status === 'pending');
+    this.passwordVault = viewable ? sealPassword(this._id, this.password) : undefined;
     this.password = await bcrypt.hash(this.password, config.bcrypt_salt_rounds);
     if (!this.isNew) this.passwordChangedAt = new Date(Date.now() - 1000);
     next();

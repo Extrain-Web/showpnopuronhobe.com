@@ -312,7 +312,7 @@ export default function CustomersPage() {
                                                     <IconBtn icon={<FiEye size={14} />} color="#3B82F6" title="View all details" />
                                                 </Link>
                                                 {user.role !== 'admin' && (
-                                                    <IconBtn icon={<FiKey size={14} />} color="#B45309" title="Change password" onClick={() => setPasswordUser(user)} />
+                                                    <IconBtn icon={<FiKey size={14} />} color="#B45309" title="View or change password" onClick={() => setPasswordUser(user)} />
                                                 )}
                                                 {currentUser && String(currentUser.id) !== String(user._id) && (
                                                     <IconBtn

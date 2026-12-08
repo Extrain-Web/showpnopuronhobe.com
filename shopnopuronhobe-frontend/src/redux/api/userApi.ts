@@ -95,6 +95,9 @@ export const userApi = baseApi.injectEndpoints({
             }),
             invalidatesTags: ['Users'],
         }),
+        viewUserPassword: builder.mutation<{ data: { password: string | null } }, string>({
+            query: (id) => ({ url: `/users/admin/${id}/password/view`, method: 'POST' }),
+        }),
         setUserPassword: builder.mutation<any, { id: string; password: string }>({
             query: ({ id, password }) => ({
                 url: `/users/admin/${id}/password`,
@@ -135,6 +138,7 @@ export const {
     useGetAdminUserByIdQuery,
     useGetAdminUserStatsQuery,
     useUpdateUserMutation,
+    useViewUserPasswordMutation,
     useSetUserPasswordMutation,
     useDeleteUserMutation,
     useInviteUserMutation,

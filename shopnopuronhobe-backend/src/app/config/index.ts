@@ -35,6 +35,9 @@ export default {
 
     bcrypt_salt_rounds: Number(process.env.BCRYPT_SALT_ROUNDS) || 12,
 
+    // 32+ random characters. Lets an admin view members' passwords; unset = off. See utils/passwordVault.ts
+    password_view_key: process.env.PASSWORD_VIEW_KEY || '',
+
     cloudinary: {
         cloud_name: process.env.CLOUDINARY_CLOUD_NAME || '',
         api_key: process.env.CLOUDINARY_API_KEY || '',

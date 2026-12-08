@@ -89,6 +89,13 @@ const UserController = {
         sendResponse(res, { statusCode: 200, success: true, message: 'User status updated', data: user });
     }),
 
+    // POST /api/users/admin/:id/password/view (admin)
+    viewUserPassword: catchAsync(async (req: Request, res: Response) => {
+        const data = await UserService.viewUserPassword(req.params.id, req.user!.userId);
+        res.setHeader('Cache-Control', 'no-store');
+        sendResponse(res, { statusCode: 200, success: true, message: 'Password fetched', data });
+    }),
+
     // PATCH /api/users/admin/:id/password (admin)
     setUserPassword: catchAsync(async (req: Request, res: Response) => {
         await UserService.setUserPassword(req.params.id, req.body.password);

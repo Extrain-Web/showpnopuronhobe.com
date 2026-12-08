@@ -28,6 +28,7 @@ router.get('/admin/stats', authMiddleware, authorizeRoles('admin'), UserControll
 router.get('/admin/:id', authMiddleware, authorizeRoles('admin'), UserController.getUserById);
 router.patch('/admin/:id', authMiddleware, authorizeRoles('admin'), UserController.adminUpdateUser);
 router.patch('/admin/:id/status', authMiddleware, authorizeRoles('admin'), validateRequest(updateStatusValidation), UserController.updateUserStatus);
+router.post('/admin/:id/password/view', authMiddleware, authorizeRoles('admin'), UserController.viewUserPassword);
 router.patch('/admin/:id/password', authMiddleware, authorizeRoles('admin'), validateRequest(setPasswordValidation), UserController.setUserPassword);
 router.delete('/admin/:id', authMiddleware, authorizeRoles('admin'), UserController.deleteUser);
 
