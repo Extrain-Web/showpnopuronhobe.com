@@ -57,6 +57,9 @@ export interface IUser extends Document {
     walletBalance: number;
     totalEarned: number;
 
+    // Logins from before this moment are refused (set when an admin changes the password)
+    sessionsRevokedAt?: Date;
+
     // Password reset
     passwordResetToken?: string;
     passwordResetExpires?: Date;

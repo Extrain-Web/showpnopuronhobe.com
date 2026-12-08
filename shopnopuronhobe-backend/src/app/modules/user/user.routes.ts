@@ -2,7 +2,7 @@ import express from 'express';
 import UserController from './user.controller';
 import { authMiddleware, authorizeRoles } from '../../middlewares/auth';
 import validateRequest from '../../middlewares/validateRequest';
-import { updateUserValidation, addAddressValidation, updateAddressValidation, updateStatusValidation, inviteUserValidation } from './user.validation';
+import { updateUserValidation, addAddressValidation, updateAddressValidation, updateStatusValidation, inviteUserValidation, setPasswordValidation } from './user.validation';
 
 const router = express.Router();
 
@@ -28,6 +28,7 @@ router.get('/admin/stats', authMiddleware, authorizeRoles('admin'), UserControll
 router.get('/admin/:id', authMiddleware, authorizeRoles('admin'), UserController.getUserById);
 router.patch('/admin/:id', authMiddleware, authorizeRoles('admin'), UserController.adminUpdateUser);
 router.patch('/admin/:id/status', authMiddleware, authorizeRoles('admin'), validateRequest(updateStatusValidation), UserController.updateUserStatus);
+router.patch('/admin/:id/password', authMiddleware, authorizeRoles('admin'), validateRequest(setPasswordValidation), UserController.setUserPassword);
 router.delete('/admin/:id', authMiddleware, authorizeRoles('admin'), UserController.deleteUser);
 
 export const UserRoutes = router;

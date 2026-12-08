@@ -2,6 +2,7 @@ import jwt, { JwtPayload, SignOptions } from 'jsonwebtoken';
 import crypto from 'crypto';
 import config from '../../config';
 import AppError from '../../utils/AppError';
+import { sendEmail } from '../../utils/sendEmail';
 import { User } from '../user/user.model';
 import { Village, villageKey } from '../mlm/mlm.model';
 import { IAuthResponse, IJwtPayload, ITokens } from './auth.interface';
@@ -134,9 +135,9 @@ const AuthService = {
         return this.generateTokens(jwtPayload);
     },
 
-    async forgotPassword(email: string): Promise<string> {
-        const user = await User.findOne({ email, isDeleted: false });
-        if (!user) throw new AppError(404, 'No user found with this email');
+    async forgotPassword(email: string): Promise<void> {
+        const user = await User.findOne({ email: email.trim().toLowerCase() });
+        if (!user) return; // same answer either way, so accounts cannot be guessed
 
         const resetToken = crypto.randomBytes(32).toString('hex');
         const hashedToken = crypto.createHash('sha256').update(resetToken).digest('hex');
@@ -145,7 +146,12 @@ const AuthService = {
         user.passwordResetExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 min
         await user.save({ validateBeforeSave: false });
 
-        return resetToken;
+        const link = `${config.frontend_url}/accept-invite?token=${resetToken}`; // the "set a password" page
+        await sendEmail({
+            to: user.email,
+            subject: 'Reset your Swapno Puron Hobe password',
+            html: `<p>Click the link below to set a new password. It works for 10 minutes.</p><p><a href="${link}">${link}</a></p><p>If you did not ask for this, ignore this email.</p>`,
+        });
     },
 
     async resetPassword(token: string, newPassword: string): Promise<void> {

@@ -85,6 +85,7 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
         passwordResetToken: String,
         passwordResetExpires: Date,
         passwordChangedAt: Date,
+        sessionsRevokedAt: Date,
     },
     {
         timestamps: true,
@@ -92,6 +93,8 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
             virtuals: true,
             transform: function (doc, ret) {
                 delete ret.password;
+                delete ret.passwordResetToken;
+                delete ret.passwordResetExpires;
                 delete ret.__v;
                 return ret;
             },
@@ -100,7 +103,6 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
 );
 
 // ── Indexes ──────────────────────────────────────
-userSchema.index({ email: 1 });
 userSchema.index({ role: 1, status: 1 });
 userSchema.index({ referredBy: 1 });
 userSchema.index({ ancestors: 1 });

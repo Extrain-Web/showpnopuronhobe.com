@@ -40,6 +40,9 @@ export const authMiddleware = async (
         if (!user) throw new AppError(401, 'User belonging to this token no longer exists.');
         if (user.isDeleted) throw new AppError(401, 'This user account has been deleted.');
         if (user.status === 'blocked') throw new AppError(403, 'Your account has been blocked. Contact support.');
+        if (user.sessionsRevokedAt && (decoded.iat || 0) < Math.floor(user.sessionsRevokedAt.getTime() / 1000)) {
+            throw new AppError(401, 'Your password was changed. Please login again.');
+        }
 
         req.user = decoded;
         next();

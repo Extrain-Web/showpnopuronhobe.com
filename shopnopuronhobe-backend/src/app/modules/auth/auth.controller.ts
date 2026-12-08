@@ -31,10 +31,10 @@ const AuthController = {
     }),
 
     forgotPassword: catchAsync(async (req: Request, res: Response) => {
-        const resetToken = await AuthService.forgotPassword(req.body.email);
-        // TODO: send email with reset link
-        const resetUrl = `${config.frontend_url}/reset-password?token=${resetToken}`;
-        sendResponse(res, { statusCode: 200, success: true, message: 'Password reset link sent to email', data: { resetUrl } });
+        // The link goes only to the account's own inbox. Never return it here: this
+        // route is public, and whoever holds the link can take over the account.
+        await AuthService.forgotPassword(req.body.email);
+        sendResponse(res, { statusCode: 200, success: true, message: 'If this email has an account, a password reset link was sent to it' });
     }),
 
     resetPassword: catchAsync(async (req: Request, res: Response) => {

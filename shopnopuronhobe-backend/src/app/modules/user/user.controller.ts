@@ -89,6 +89,12 @@ const UserController = {
         sendResponse(res, { statusCode: 200, success: true, message: 'User status updated', data: user });
     }),
 
+    // PATCH /api/users/admin/:id/password (admin)
+    setUserPassword: catchAsync(async (req: Request, res: Response) => {
+        await UserService.setUserPassword(req.params.id, req.body.password);
+        sendResponse(res, { statusCode: 200, success: true, message: 'Password changed' });
+    }),
+
     // DELETE /api/users/admin/:id (admin)
     deleteUser: catchAsync(async (req: Request, res: Response) => {
         await UserService.deleteUser(req.params.id);

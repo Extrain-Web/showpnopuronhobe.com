@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {
     FiSearch, FiMail, FiEye, FiRefreshCw, FiUsers,
     FiUserCheck, FiUserX, FiCalendar, FiPhone,
-    FiX, FiUserPlus, FiShield, FiEdit3, FiTrash2, FiCopy, FiCheckCircle,
+    FiX, FiUserPlus, FiShield, FiEdit3, FiTrash2, FiCopy, FiCheckCircle, FiKey,
 } from 'react-icons/fi';
 import {
     useGetAdminUsersQuery,
@@ -22,6 +22,7 @@ import {
     TableWrap, Th, Td, Tr, EmptyState, Spinner, StatTile, StatGrid, Pagination,
     Modal, Field, inputStyle, T,
 } from '@/components/admin/ui';
+import ChangePasswordModal from '@/components/admin/ChangePasswordModal';
 
 const PER_PAGE = 10;
 
@@ -64,6 +65,7 @@ export default function CustomersPage() {
         firstName: '', lastName: '', email: '', phone: '', password: '', role: 'admin' as 'admin' | 'user',
     });
     const [showInvite, setShowInvite] = useState(false);
+    const [passwordUser, setPasswordUser] = useState<any>(null);
     const [inviteForm, setInviteForm] = useState({ email: '', firstName: '', lastName: '', role: 'user' as 'admin' | 'user' });
     const [inviteResult, setInviteResult] = useState<{ inviteLink: string; emailSent: boolean } | null>(null);
 
@@ -71,7 +73,7 @@ export default function CustomersPage() {
         page, limit: PER_PAGE,
         role: roleFilter !== 'all' ? roleFilter : undefined,
         status: statusFilter !== 'all' ? statusFilter : undefined,
-        search: search || undefined,
+        searchTerm: search.trim() || undefined,
     });
 
     const { data: statsData, isLoading: isStatsLoading, refetch: refetchStats } = useGetAdminUserStatsQuery(undefined);
@@ -83,7 +85,7 @@ export default function CustomersPage() {
 
     const customers = usersData?.data || [];
     const meta = usersData?.meta || { totalPages: 1, total: 0 };
-    const stats = statsData?.data || { totalUsers: 0, activeUsers: 0, blockedUsers: 0, totalCustomers: 0 };
+    const stats = statsData?.data || {};
 
     const handleRefresh = () => { refetchUsers(); refetchStats(); };
 
@@ -191,10 +193,10 @@ export default function CustomersPage() {
             />
 
             <StatGrid>
-                <StatTile icon={FiUsers} label="Total Users" value={isStatsLoading ? '…' : (stats.totalUsers || meta.total || 0)} color="#3B82F6" />
-                <StatTile icon={FiUserCheck} label="Active" value={isStatsLoading ? '…' : (stats.activeUsers || 0)} color="#10B981" />
-                <StatTile icon={FiUserX} label="Blocked" value={isStatsLoading ? '…' : (stats.blockedUsers || 0)} color="#EF4444" />
-                <StatTile icon={FiShield} label="Customers" value={isStatsLoading ? '…' : (stats.totalCustomers || 0)} color="#8B5CF6" sub="Non-admin accounts" />
+                <StatTile icon={FiUsers} label="Total Users" value={isStatsLoading ? '…' : (stats.total || 0)} color="#3B82F6" />
+                <StatTile icon={FiUserCheck} label="Active" value={isStatsLoading ? '…' : (stats.active || 0)} color="#10B981" />
+                <StatTile icon={FiUserX} label="Blocked" value={isStatsLoading ? '…' : (stats.blocked || 0)} color="#EF4444" />
+                <StatTile icon={FiShield} label="Customers" value={isStatsLoading ? '…' : (stats.users || 0)} color="#8B5CF6" sub="Non-admin accounts" />
             </StatGrid>
 
             <Card padded={false}>
@@ -206,7 +208,7 @@ export default function CustomersPage() {
                             <SearchInput
                                 value={search}
                                 onChange={(v) => { setSearch(v); setPage(1); }}
-                                placeholder="Name, email or phone…"
+                                placeholder="Name, phone, username…"
                                 icon={<FiSearch size={15} />}
                                 width="270px"
                             />
@@ -241,6 +243,7 @@ export default function CustomersPage() {
                                 <tr>
                                     <Th>User</Th>
                                     <Th>Contact</Th>
+                                    <Th>Address</Th>
                                     <Th>Role</Th>
                                     <Th>Status</Th>
                                     <Th>Joined</Th>
@@ -251,17 +254,17 @@ export default function CustomersPage() {
                                 {customers.map((user: any) => (
                                     <Tr key={user._id}>
                                         <Td>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                                <Avatar name={`${user.firstName || ''} ${user.lastName || ''}`} avatar={user.avatar} />
+                                            <Link href={`/dashboard/admin/customers/${user._id}`} title="View all details" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
+                                                <Avatar name={`${user.firstName || ''} ${user.lastName === '.' ? '' : user.lastName || ''}`} avatar={user.avatar} />
                                                 <div style={{ minWidth: 0 }}>
                                                     <p style={{ margin: 0, fontWeight: 600, color: T.heading, fontSize: '13px' }}>
-                                                        {user.firstName} {user.lastName}
+                                                        {user.firstName} {user.lastName === '.' ? '' : user.lastName}
                                                     </p>
                                                     <p style={{ margin: '2px 0 0', fontSize: '11px', color: T.faint }}>
-                                                        ID: {String(user._id).slice(-8).toUpperCase()}
+                                                        {[user.memberId && `#${user.memberId}`, user.username && `@${user.username}`].filter(Boolean).join(' · ') || '—'}
                                                     </p>
                                                 </div>
-                                            </div>
+                                            </Link>
                                         </Td>
                                         <Td>
                                             <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px' }}>
@@ -270,6 +273,9 @@ export default function CustomersPage() {
                                             <p style={{ margin: '3px 0 0', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', color: T.faint }}>
                                                 <FiPhone size={12} /> {user.phone || '—'}
                                             </p>
+                                        </Td>
+                                        <Td style={{ fontSize: '12.5px' }}>
+                                            {[user.village, user.district, user.division].filter(Boolean).join(', ') || '—'}
                                         </Td>
                                         <Td>
                                             {editingRole === user._id ? (
@@ -303,8 +309,11 @@ export default function CustomersPage() {
                                         <Td align="right">
                                             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                                 <Link href={`/dashboard/admin/customers/${user._id}`}>
-                                                    <IconBtn icon={<FiEye size={14} />} color="#3B82F6" title="View" />
+                                                    <IconBtn icon={<FiEye size={14} />} color="#3B82F6" title="View all details" />
                                                 </Link>
+                                                {user.role !== 'admin' && (
+                                                    <IconBtn icon={<FiKey size={14} />} color="#B45309" title="Change password" onClick={() => setPasswordUser(user)} />
+                                                )}
                                                 {currentUser && String(currentUser.id) !== String(user._id) && (
                                                     <IconBtn
                                                         icon={<FiTrash2 size={14} />}
@@ -325,6 +334,8 @@ export default function CustomersPage() {
                     </>
                 )}
             </Card>
+
+            {passwordUser && <ChangePasswordModal user={passwordUser} onClose={() => setPasswordUser(null)} />}
 
             {/* Create account */}
             <Modal

@@ -44,6 +44,13 @@ export const updateAddressValidation = z.object({
     }),
 });
 
+export const setPasswordValidation = z.object({
+    body: z.object({
+        // bcrypt ignores everything after 72 bytes
+        password: z.string().min(6, 'Password must be at least 6 characters').max(72, 'Password is too long'),
+    }),
+});
+
 export const updateStatusValidation = z.object({
     body: z.object({
         status: z.enum(['active', 'blocked', 'pending']),

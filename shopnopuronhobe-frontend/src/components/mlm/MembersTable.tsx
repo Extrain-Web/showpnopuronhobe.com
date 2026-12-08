@@ -3,11 +3,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
-import { FiCheck, FiX, FiSearch, FiShare2, FiDollarSign } from 'react-icons/fi';
+import { FiCheck, FiX, FiSearch, FiShare2, FiDollarSign, FiKey, FiEye } from 'react-icons/fi';
 import {
     useGetMlmMembersQuery, useApproveMemberMutation, useRejectMemberMutation, useAdjustWalletMutation,
     useGetMlmSettingsQuery, errMsg, taka,
 } from '@/redux/api/mlmApi';
+import ChangePasswordModal from '@/components/admin/ChangePasswordModal';
 import { Pager, memberName, MEMBER_STATUS, inputCls } from './AdminUi';
 
 export default function MembersTable({ pendingOnly = false }: { pendingOnly?: boolean }) {
@@ -23,6 +24,7 @@ export default function MembersTable({ pendingOnly = false }: { pendingOnly?: bo
     const [reject] = useRejectMemberMutation();
     const [adjust] = useAdjustWalletMutation();
     const [busy, setBusy] = useState<string | null>(null);
+    const [passwordUser, setPasswordUser] = useState<any>(null);
 
     const rows: any[] = data?.data || [];
     const ranks: any[] = pub?.data?.ranks || [];
@@ -115,10 +117,12 @@ export default function MembersTable({ pendingOnly = false }: { pendingOnly?: bo
                                             {u.memberStatus === 'pending' && (
                                                 <button disabled={busy === u._id} onClick={() => onReject(u)} className="p-1.5 rounded bg-red-500 text-white disabled:opacity-40" title="Reject"><FiX /></button>
                                             )}
+                                            <Link href={`/dashboard/admin/customers/${u._id}`} className="p-1.5 rounded bg-gray-100 text-gray-700" title="View all details"><FiEye /></Link>
                                             {!pendingOnly && (
                                                 <>
                                                     <Link href={`/dashboard/admin/mlm/tree?node=${u._id}`} className="p-1.5 rounded bg-blue-50 text-blue-700" title="View G-Tree"><FiShare2 /></Link>
                                                     <button disabled={busy === u._id} onClick={() => onAdjust(u)} className="p-1.5 rounded bg-amber-50 text-amber-700" title="Adjust wallet"><FiDollarSign /></button>
+                                                    <button onClick={() => setPasswordUser(u)} className="p-1.5 rounded bg-gray-100 text-gray-700" title="Change password"><FiKey /></button>
                                                 </>
                                             )}
                                         </div>
@@ -129,6 +133,7 @@ export default function MembersTable({ pendingOnly = false }: { pendingOnly?: bo
                     </tbody>
                 </table>
             </div>
+            {passwordUser && <ChangePasswordModal user={passwordUser} onClose={() => setPasswordUser(null)} />}
             <Pager meta={data?.meta} page={page} setPage={setPage} />
         </div>
     );

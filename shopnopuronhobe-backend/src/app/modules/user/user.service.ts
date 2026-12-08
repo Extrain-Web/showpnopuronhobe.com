@@ -6,6 +6,7 @@ import AppError from '../../utils/AppError';
 import QueryBuilder from '../../utils/QueryBuilder';
 import config from '../../config';
 import { sendEmail } from '../../utils/sendEmail';
+import { MlmService } from '../mlm/mlm.service';
 
 const UserService = {
     // Get all users (admin)
@@ -14,7 +15,7 @@ const UserService = {
             User.find().select('-password'),
             query
         )
-            .search(['firstName', 'lastName', 'email', 'phone'])
+            .search(['firstName', 'lastName', 'email', 'phone', 'username', 'referralCode', 'district', 'village'])
             .filter()
             .sort()
             .paginate();
@@ -42,7 +43,7 @@ const UserService = {
 
     // Get single user
     async getUserById(id: string) {
-        const user = await User.findById(id);
+        const user = await User.findById(id).populate('referredBy', 'firstName lastName memberId');
         if (!user) throw new AppError(404, 'User not found');
         return user;
     },
@@ -93,9 +94,29 @@ const UserService = {
     // Admin: update user
     async adminUpdateUser(id: string, payload: any) {
         const allowedFields: Record<string, any> = {};
-        const allowed = ['firstName', 'lastName', 'phone', 'role', 'status', 'isEmailVerified'];
+        const allowed = ['firstName', 'lastName', 'phone', 'role', 'status', 'isEmailVerified', 'division', 'district', 'village'];
         for (const key of allowed) {
             if (payload[key] !== undefined) allowedFields[key] = payload[key];
+        }
+        // Same rules as registration. These three are used to log in, so they must stay unique.
+        if (allowedFields.lastName === '') allowedFields.lastName = '.';
+        if (payload.phone !== undefined) {
+            const phone = String(payload.phone).trim();
+            if (phone && await User.exists({ phone, _id: { $ne: id } })) throw new AppError(400, 'Another account already uses this phone number');
+            allowedFields.phone = phone;
+        }
+        // Left empty, the saved email or username stays as it is.
+        const email = String(payload.email || '').trim().toLowerCase();
+        if (email) {
+            if (await User.exists({ email, _id: { $ne: id } })) throw new AppError(400, 'Another account already uses this email');
+            allowedFields.email = email;
+        }
+        const username = String(payload.username || '').trim().toLowerCase();
+        if (username) {
+            if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new AppError(400, 'Username must be 3–20 characters: letters, numbers or _');
+            if (/^sph\d+$/.test(username)) throw new AppError(400, 'This username is reserved. Please choose another.');
+            if (await User.exists({ username, _id: { $ne: id } })) throw new AppError(400, 'Another account already uses this username');
+            allowedFields.username = username;
         }
         const user = await User.findByIdAndUpdate(id, allowedFields, { new: true, runValidators: true });
         if (!user) throw new AppError(404, 'User not found');
@@ -193,6 +214,21 @@ const UserService = {
         const user = await User.findByIdAndUpdate(id, { status }, { new: true });
         if (!user) throw new AppError(404, 'User not found');
         return user;
+    },
+
+    // Admin: give a user a new password. Passwords are stored only as a bcrypt
+    // hash, so an existing one can be replaced but never shown.
+    async setUserPassword(id: string, password: string) {
+        const user = await User.findById(id);
+        if (!user) throw new AppError(404, 'User not found');
+        if (user.role === 'admin') throw new AppError(403, 'An admin changes their own password from their profile');
+        user.password = password; // hashed by the pre-save hook
+        user.passwordResetToken = undefined;
+        user.passwordResetExpires = undefined;
+        user.sessionsRevokedAt = new Date();
+        // Only the password changes here: an old account with other incomplete fields must still work.
+        await user.save({ validateBeforeSave: false });
+        await MlmService.notify(user._id, 'security', 'Your password was changed', 'The admin set a new password for your account. You can change it from your profile.', '/dashboard/user/profile');
     },
 
     // Admin: delete user (soft)

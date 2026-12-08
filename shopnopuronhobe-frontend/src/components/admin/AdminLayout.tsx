@@ -291,7 +291,7 @@ const AdminLayoutInner: React.FC<AdminLayoutProps> = ({ children }) => {
                             <FiMenu size={20} />
                         </button>
 
-                        <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }} className="hidden md:flex">
+                        <div style={{ position: 'relative', alignItems: 'center' }} className="hidden md:flex">
                             <FiSearch size={15} style={{ position: 'absolute', left: '13px', color: '#98a2b3' }} />
                             <input
                                 type="text"
