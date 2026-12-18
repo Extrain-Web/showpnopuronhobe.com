@@ -14,6 +14,7 @@ import {
 import { loginSuccess, updateUser } from '@/redux/slices/authSlice';
 import { useCreateOrderMutation, useGuestCheckoutMutation } from '@/redux/api/orderApi';
 import { useValidateCouponMutation } from '@/redux/api/couponApi';
+import PointsBadge, { cartPoints } from '@/components/shared/PointsBadge';
 import { useGetSiteContentQuery } from '@/redux/api/siteContentApi';
 import {
     FiCheck, FiCopy, FiTag, FiTrash2, FiMail, FiCheckCircle, FiChevronDown
@@ -443,6 +444,7 @@ const CheckoutPage = () => {
                                                     <span className="text-[14px] font-semibold" style={{ color: ORANGE }}>
                                                         ৳{(item.price * item.quantity).toLocaleString()}
                                                     </span>
+                                                    <PointsBadge points={(item.points || 0) * item.quantity} />
                                                 </div>
                                             </div>
 
@@ -730,6 +732,12 @@ const CheckoutPage = () => {
                                         {finalTotal.toLocaleString()}.00 BDT
                                     </span>
                                 </div>
+                                {cartPoints(items) > 0 && (
+                                    <div className="flex justify-between items-center text-[13.5px] text-gray-500">
+                                        <span>{isAuthenticated ? 'You will earn' : 'Log in to earn'}</span>
+                                        <PointsBadge points={cartPoints(items)} />
+                                    </div>
+                                )}
                             </div>
 
                             {/* ── Special notes ── */}

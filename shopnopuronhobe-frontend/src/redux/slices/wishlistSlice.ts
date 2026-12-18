@@ -9,6 +9,7 @@ export interface WishlistItem {
     image: string;
     category: string;
     rating: number;
+    points?: number;
 }
 
 interface WishlistState {

@@ -9,6 +9,7 @@ import { useGetSiteContentQuery } from '@/redux/api/siteContentApi';
 import { useAppDispatch } from '@/redux';
 import { addToCart } from '@/redux/slices/cartSlice';
 import { openCartModal } from '@/redux/slices/uiSlice';
+import PointsBadge from '@/components/shared/PointsBadge';
 import ShopProductCard from '@/components/shared/ShopProductCard';
 
 interface Product {
@@ -19,6 +20,7 @@ interface Product {
     price: number;
     originalPrice?: number | null;
     thumbnail?: string;
+    points?: number;
     category?: { name?: string } | string;
 }
 
@@ -127,6 +129,7 @@ const TopSellingProducts: React.FC = () => {
             mrp: p.originalPrice || p.price,
             image: p.thumbnail || '',
             category: typeof p.category === 'object' ? p.category?.name || 'General' : 'General',
+            points: p.points,
         };
     };
 
@@ -227,6 +230,7 @@ const TopSellingProducts: React.FC = () => {
                                                     {money(p.originalPrice as number)}
                                                 </span>
                                             )}
+                                            <PointsBadge points={p.points} className="self-center" />
                                         </div>
 
                                         {saves > 0 && (

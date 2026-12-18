@@ -2,10 +2,12 @@
 
 import React from 'react';
 import { FaWhatsapp, FaTelegramPlane } from 'react-icons/fa';
+import { useAppSelector } from '@/redux';
 import { useGetSiteContentQuery } from '@/redux/api/siteContentApi';
 
 const FloatingContact: React.FC = () => {
     const { data: res } = useGetSiteContentQuery({});
+    const cartOpen = useAppSelector((s: any) => s.ui.isCartModalOpen);
     const f = res?.data?.floating;
 
     const showWhatsapp = f?.showWhatsapp !== false; // default true
@@ -27,6 +29,9 @@ const FloatingContact: React.FC = () => {
     const showTelegram = f?.showTelegram !== false && !!telegramLink;
 
     if ((!showWhatsapp || !whatsappNumber) && !showTelegram) return null;
+
+    // It would sit on top of the cart panel's total and checkout button.
+    if (cartOpen) return null;
 
     const whatsappLink = `https://wa.me/${whatsappNumber}`;
 

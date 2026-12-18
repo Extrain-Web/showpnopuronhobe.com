@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { FiArrowLeft, FiSearch, FiTag, FiDroplet } from 'react-icons/fi';
+import PointsBadge from '@/components/shared/PointsBadge';
 
 interface Product {
     _id: string;
@@ -16,6 +17,7 @@ interface Product {
     rating: number;
     reviewCount: number;
     brand: string;
+    points?: number;
     searchScore?: number;
     category?: { name: string; slug: string };
 }
@@ -193,6 +195,7 @@ export default function ImageSearchPage() {
                                             {product.searchScore}% match
                                         </div>
                                     )}
+                                    <PointsBadge points={product.points} overlay />
                                 </div>
 
                                 {/* Info */}
@@ -205,18 +208,18 @@ export default function ImageSearchPage() {
                                     )}
                                     <div className="mt-2 flex items-center gap-2">
                                         <span className="text-lg font-bold text-green-700">
-                                            à§³{discountedPrice(product.price, product.discount).toLocaleString()}
+                                            ৳{discountedPrice(product.price, product.discount).toLocaleString()}
                                         </span>
                                         {product.discount > 0 && (
                                             <span className="text-sm text-gray-400 line-through">
-                                                à§³{product.price.toLocaleString()}
+                                                ৳{product.price.toLocaleString()}
                                             </span>
                                         )}
                                     </div>
                                     {/* Rating */}
                                     {product.rating > 0 && (
                                         <div className="mt-1 flex items-center gap-1">
-                                            <span className="text-yellow-500 text-xs">â˜…</span>
+                                            <span className="text-yellow-500 text-xs">★</span>
                                             <span className="text-xs text-gray-500">{product.rating.toFixed(1)}</span>
                                             <span className="text-xs text-gray-400">({product.reviewCount})</span>
                                         </div>

@@ -9,6 +9,7 @@ export interface CartItem {
     image: string;
     category: string;
     quantity: number;
+    points?: number;     // membership points per unit
     color?: string;
     colorHex?: string;
     size?: string;

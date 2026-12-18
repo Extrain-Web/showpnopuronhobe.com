@@ -13,6 +13,9 @@ import {
 import { useGetMyOrdersQuery } from '@/redux/api/orderApi';
 import MembershipSummaryCard from '@/components/mlm/MembershipSummaryCard';
 import MemberIconGrid from '@/components/user/MemberIconGrid';
+import MemberBanners from '@/components/user/MemberBanners';
+import RankProgress from '@/components/mlm/RankProgress';
+import { useGetSiteContentQuery } from '@/redux/api/siteContentApi';
 import BrandLogo from '@/components/shared/BrandLogo';
 import { useTheme } from '@/components/shared/ThemeProvider';
 
@@ -53,27 +56,34 @@ const UserDashboard = () => {
 
     const avatarUrl = (user as any)?.avatar as string | undefined;
     const { logoUrl } = useTheme();
+    const { data: siteRes } = useGetSiteContentQuery(undefined);
+    const companyName = siteRes?.data?.footer?.companyName || 'Swapno Puron Hobe';
     const initials = (user?.name || 'U').charAt(0).toUpperCase();
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
 
+            <MemberBanners />
+
             {/* ── Name card ── */}
-            <div className="relative overflow-hidden rounded-2xl border border-[#FBE2C7] p-5 sm:p-7 flex items-center gap-4 sm:gap-6"
-                style={{ background: 'linear-gradient(120deg, #FFF6EC 0%, #FDE9D3 100%)' }}>
+            <div className="relative overflow-hidden rounded-2xl border border-[#BAE6FD] p-5 sm:p-7 flex items-center gap-4 sm:gap-6"
+                style={{ background: 'linear-gradient(120deg, #F0F9FF 0%, #BAE6FD 100%)' }}>
                 <div className="w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-full overflow-hidden bg-white flex items-center justify-center text-3xl font-extrabold"
-                    style={{ border: `3px solid ${ORANGE}`, color: ORANGE }}>
+                    style={{ border: '3px solid #0EA5E9', color: '#0284C7' }}>
                     {avatarUrl
                         // eslint-disable-next-line @next/next/no-img-element
                         ? <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
                         : initials}
                 </div>
                 <div className="flex-1 min-w-0 pr-14 sm:pr-20">
-                    <p className="text-xs font-semibold text-[#a06a2c] mb-1">Welcome back</p>
-                    <h1 className="text-xl sm:text-2xl font-extrabold text-[#5c3a12] leading-tight break-words">{user?.name || 'User'}</h1>
+                    <p className="text-base sm:text-xl font-extrabold text-[#0369A1] leading-tight mb-1.5">{companyName}</p>
+                    <p className="text-xs font-semibold text-[#075985] mb-1">Welcome back</p>
+                    <h1 className="text-xl sm:text-2xl font-extrabold text-[#0C4A6E] leading-tight break-words">{user?.name || 'User'}</h1>
                 </div>
                 <BrandLogo src={logoUrl} className="absolute top-3 right-3 h-12 sm:h-16 w-auto max-w-[96px] object-contain rounded-lg" />
             </div>
+
+            <RankProgress title="My Target" barColor="#0EA5E9" />
 
             <MembershipSummaryCard />
 

@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { FiMinus, FiPlus, FiShoppingCart } from 'react-icons/fi';
 import { useAppDispatch, useAppSelector } from '@/redux';
+import PointsBadge from '@/components/shared/PointsBadge';
 import { NO_IMAGE } from '@/utils/placeholder';
 import { addToCart, updateQuantity, removeFromCart } from '@/redux/slices/cartSlice';
 import { openCartModal } from '@/redux/slices/uiSlice';
@@ -26,6 +27,7 @@ export interface ShopProduct {
     image?: string;
     images?: string[];
     flags?: string[];
+    points?: number;
     stock?: number;
     status?: string;
     variants?: { stock?: number }[];
@@ -77,6 +79,7 @@ const ShopProductCard: React.FC<{ product: ShopProduct; onSelect?: () => void }>
             mrp: original || product.price,
             image,
             category: categoryName || 'General',
+            points: product.points,
         }));
         dispatch(openCartModal()); // slide the cart panel in, like the reference store
     };
@@ -105,6 +108,7 @@ const ShopProductCard: React.FC<{ product: ShopProduct; onSelect?: () => void }>
                             {FLAG_LABELS[flag]}
                         </span>
                     )}
+                    <PointsBadge points={product.points} overlay />
                 </div>
 
                 {/* Details */}

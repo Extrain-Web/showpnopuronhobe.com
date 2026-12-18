@@ -20,6 +20,7 @@ import {
 } from 'react-icons/fi';
 import BrandLogo from '@/components/shared/BrandLogo';
 import NotificationBell from '@/components/mlm/NotificationBell';
+import MemberTicker from '@/components/user/MemberTicker';
 import { useTheme } from '@/components/shared/ThemeProvider';
 
 interface NavItem {
@@ -65,6 +66,8 @@ const UserLayout = ({ children }: { children: React.ReactNode }) => {
 
     return (
         <div className="min-h-screen bg-[#f8f9fb]">
+            <MemberTicker />
+
             {/* Top Header */}
             <header className="bg-white border-b border-gray-100 sticky top-0 z-50">
                 <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -96,7 +99,7 @@ const UserLayout = ({ children }: { children: React.ReactNode }) => {
                             <NotificationBell />
                             <Link
                                 href="/"
-                                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-md transition-all"
+                                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0369A1] bg-[#E0F2FE] hover:bg-[#BAE6FD] rounded-md transition-all"
                             >
                                 <FiChevronLeft size={14} />
                                 Back to Store

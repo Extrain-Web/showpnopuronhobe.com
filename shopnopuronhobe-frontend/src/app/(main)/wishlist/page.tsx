@@ -12,6 +12,8 @@ const ORANGE = '#F47B20';
 const DARK = '#0C2E20';
 const TEXT = '#1F3347';
 
+import PointsBadge from '@/components/shared/PointsBadge';
+
 const money = (n: number) => `৳${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function WishlistPage() {
@@ -32,6 +34,7 @@ export default function WishlistPage() {
             mrp: w.mrp || w.price,
             image: w.image,
             category: w.category || 'General',
+            points: w.points,
             quantity: 1,
         }));
         dispatch(openCartModal());
@@ -84,6 +87,7 @@ export default function WishlistPage() {
                                         <Link href={href} className="block aspect-square bg-white flex items-center justify-center p-3">
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
                                             <img src={w.image} alt={w.name} className="max-w-full max-h-full object-contain transition-transform duration-300 group-hover:scale-105" />
+                                            <PointsBadge points={w.points} overlay />
                                         </Link>
                                         <button
                                             onClick={() => dispatch(removeFromWishlist(w.id))}

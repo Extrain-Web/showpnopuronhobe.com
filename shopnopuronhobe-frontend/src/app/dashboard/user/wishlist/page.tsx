@@ -13,6 +13,7 @@ import { useAppSelector, useAppDispatch } from '@/redux';
 import { removeFromWishlist, WishlistItem } from '@/redux/slices/wishlistSlice';
 import { addToCart } from '@/redux/slices/cartSlice';
 import { openCartModal } from '@/redux/slices/uiSlice';
+import PointsBadge from '@/components/shared/PointsBadge';
 
 export default function WishlistPage() {
     const wishlistItems = useAppSelector((s) => s.wishlist.items);
@@ -35,6 +36,7 @@ export default function WishlistPage() {
             mrp: w.mrp || w.price,
             image: w.image,
             category: w.category || 'General',
+            points: w.points,
             quantity: 1,
         }));
         dispatch(openCartModal());
@@ -128,6 +130,8 @@ export default function WishlistPage() {
                                     >
                                         <FiTrash2 size={14} />
                                     </button>
+
+                                    <PointsBadge points={product.points} overlay />
 
                                     {/* Discount Badge */}
                                     {hasDiscount && (

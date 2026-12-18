@@ -8,6 +8,7 @@ import { useAppDispatch, useAppSelector } from '@/redux';
 import { closeCartModal } from '@/redux/slices/uiSlice';
 import { addToCart, removeFromCart, updateQuantity } from '@/redux/slices/cartSlice';
 import { useGetProductsQuery } from '@/redux/api/productApi';
+import PointsBadge, { cartPoints } from '@/components/shared/PointsBadge';
 import { NO_IMAGE } from '@/utils/placeholder';
 
 const ORANGE = '#F47B20';
@@ -25,6 +26,9 @@ const CartDrawer: React.FC = () => {
     const pathname = usePathname();
     const isOpen = useAppSelector((s: any) => s.ui.isCartModalOpen);
     const { items, totalPrice } = useAppSelector((s: any) => s.cart);
+
+    const loggedIn = useAppSelector((s: any) => s.auth.isAuthenticated);
+    const points = cartPoints(items);
 
     const close = () => dispatch(closeCartModal());
 
@@ -80,6 +84,7 @@ const CartDrawer: React.FC = () => {
             mrp: p.originalPrice || p.price,
             image: p.thumbnail || p.images?.[0] || PLACEHOLDER,
             category: typeof p.category === 'object' ? p.category?.name || 'General' : 'General',
+            points: p.points,
         }));
     };
 
@@ -164,6 +169,7 @@ const CartDrawer: React.FC = () => {
                                             <span>{money(item.price)}</span>
                                             <span className="text-gray-400">=</span>
                                             <span>{money(item.price * item.quantity)}</span>
+                                            <PointsBadge points={(item.points || 0) * item.quantity} />
                                         </div>
                                     </div>
 
@@ -230,6 +236,7 @@ const CartDrawer: React.FC = () => {
                                             <div className="min-w-0 flex flex-col">
                                                 <p className="text-[11.5px] text-[#222831] leading-snug line-clamp-2">{p.name}</p>
                                                 <p className="text-[11.5px] text-gray-500 mt-0.5">{money(p.price)}</p>
+                                                <PointsBadge points={p.points} className="self-start mt-1 !text-[10px] !px-1.5 !py-[3px]" />
                                                 <button
                                                     onClick={() => addSuggestion(p)}
                                                     className="mt-1 inline-flex items-center gap-1 self-start px-2.5 py-[3px] rounded text-[10.5px] font-semibold text-white hover:opacity-90 transition-opacity"
@@ -249,6 +256,12 @@ const CartDrawer: React.FC = () => {
                                 <span className="text-[13.5px] font-bold text-[#222831]">Total:</span>
                                 <span className="text-[14.5px] font-bold" style={{ color: ORANGE }}>{money(totalPrice)}</span>
                             </div>
+                            {points > 0 && (
+                                <div className="flex items-center justify-between mb-3 text-[12.5px] text-gray-600">
+                                    <span>{loggedIn ? 'You will earn' : 'Log in to earn'}</span>
+                                    <PointsBadge points={points} />
+                                </div>
+                            )}
                             <Link
                                 href="/checkout"
                                 onClick={close}

@@ -7,6 +7,8 @@ import { useAppDispatch } from '@/redux';
 import { useGetProductsQuery } from '@/redux/api/productApi';
 import { clearImageSearch } from '@/redux/slices/imageSearchSlice';
 
+import PointsBadge from '@/components/shared/PointsBadge';
+
 const money = (n: number) => `৳${Number(n || 0).toLocaleString('en-US')}`;
 
 interface Suggestion {
@@ -17,6 +19,7 @@ interface Suggestion {
     originalPrice?: number | null;
     thumbnail?: string;
     brand?: string;
+    points?: number;
 }
 
 /**
@@ -123,6 +126,7 @@ const SearchBox: React.FC<{ className?: string; onNavigate?: () => void }> = ({ 
                                             {hasDiscount && (
                                                 <span className="ml-1.5 text-[13px] font-normal text-gray-400 line-through">{money(p.originalPrice as number)}</span>
                                             )}
+                                            <PointsBadge points={p.points} className="ml-2 align-middle" />
                                         </span>
                                         {p.brand && <span className="block text-[13px] text-gray-400 mt-0.5 truncate">{p.brand}</span>}
                                     </span>

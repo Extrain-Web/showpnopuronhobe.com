@@ -3,9 +3,9 @@
 import React from 'react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
-import { FiAward, FiCopy, FiShare2, FiUsers, FiCreditCard, FiGift, FiList } from 'react-icons/fi';
+import { FiCopy, FiShare2, FiUsers, FiCreditCard, FiGift, FiList } from 'react-icons/fi';
 import { useGetMySummaryQuery, useGetMyPointsQuery, taka } from '@/redux/api/mlmApi';
-import { LINK_COLORS } from '@/components/mlm/GTree';
+import RankProgress from '@/components/mlm/RankProgress';
 
 const Bar = ({ value, max, color = 'var(--color-primary)' }: { value: number; max: number; color?: string }) => {
     const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
@@ -86,35 +86,7 @@ export default function MembershipPage() {
                     <p className="text-xs text-gray-400 mt-1">Total active referrals: {s.directActiveCount} · Active team: {s.teamActiveCount}</p>
                 </Card>
 
-                {/* Rank progress */}
-                <Card title="Rank Progress" icon={<FiAward className="text-blue-600" />} right={<Link href="/dashboard/user/leaderboard" className="text-xs font-bold text-[var(--color-primary)]">Leaderboard →</Link>}>
-                    {!s.nextRank ? (
-                        <p className="text-green-700 font-semibold">🏆 You reached the highest rank — {s.rankName}!</p>
-                    ) : (
-                        <>
-                            <p className="text-sm text-gray-600 mb-3">Next: <b>Rank {s.nextRank.level} · {s.nextRank.name}</b>{s.nextRank.reward ? <> — reward: <b className="text-amber-600">{s.nextRank.reward}</b></> : null}</p>
-                            {s.nextRank.target?.direct !== undefined ? (
-                                <>
-                                    <div className="flex justify-between text-xs text-gray-500 mb-1"><span>Direct active referrals</span><span>{s.directActiveCount} / {s.nextRank.target.direct}</span></div>
-                                    <Bar value={s.directActiveCount} max={s.nextRank.target.direct} />
-                                    {s.memberStatus !== 'active' && <p className="text-xs text-gray-500 mt-2">Become an Active member first.</p>}
-                                </>
-                            ) : (
-                                <div className="space-y-3">
-                                    {s.nextRank.target.links.map((need: number, i: number) => (
-                                        <div key={i}>
-                                            <div className="flex justify-between text-xs text-gray-500 mb-1">
-                                                <span className="font-semibold" style={{ color: LINK_COLORS[i] }}>Link {i + 1}{i === 3 ? ' (other legs)' : ''}</span>
-                                                <span>{s.legs[i]} / {need}</span>
-                                            </div>
-                                            <Bar value={s.legs[i]} max={need} color={LINK_COLORS[i]} />
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </>
-                    )}
-                </Card>
+                <RankProgress />
 
                 {/* Wallet */}
                 <Card title="Wallet" icon={<FiCreditCard className="text-green-600" />} right={<Link href="/dashboard/user/wallet" className="text-xs font-bold text-[var(--color-primary)]">Open wallet →</Link>}>

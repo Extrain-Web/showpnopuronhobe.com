@@ -189,6 +189,22 @@ const siteContentSchema = new Schema({
         order: { type: Number, default: 0 },
     }],
 
+    // ── Member dashboard (the account home page) ──
+    // Blank text / no banners → the dashboard falls back to the announcement and
+    // the storefront's hero banners.
+    memberDashboard: {
+        scrollText: { type: String, default: '', trim: true, maxlength: 500 },
+        banners: {
+            type: [{
+                imageUrl: { type: String, default: '' },
+                link:     { type: String, default: '' },
+                active:   { type: Boolean, default: true },
+            }],
+            default: [],
+            validate: { validator: (v: unknown[]) => v.length <= 3, message: 'At most 3 dashboard banners' },
+        },
+    },
+
     // ── Hero Side Banner — legacy single panel, migrated into heroSideBanners ──
     heroSideBanner: {
         imageUrl: { type: String, default: '' },

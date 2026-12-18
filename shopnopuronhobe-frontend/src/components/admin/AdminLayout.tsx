@@ -73,6 +73,7 @@ const MENU: MenuItem[] = [
         name: 'Site Content', href: '/dashboard/admin/site-content', icon: FiLayout, divider: true,
         submenu: [
             { name: 'Hero Slides', href: '/dashboard/admin/site-content?tab=hero' },
+            { name: 'Member Dashboard', href: '/dashboard/admin/site-content?tab=memberDashboard' },
             { name: 'Navigation Menu', href: '/dashboard/admin/site-content?tab=navMenu' },
             { name: 'Home Sections', href: '/dashboard/admin/site-content?tab=homeSections' },
             { name: 'Contact Page', href: '/dashboard/admin/site-content?tab=contact' },

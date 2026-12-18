@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { FiGift, FiArrowRight } from 'react-icons/fi';
 import { useGetProductsQuery } from '@/redux/api/productApi';
+import PointsBadge from '@/components/shared/PointsBadge';
 import type { HomeSection } from './HomeProductSlider';
 
 /**
@@ -228,6 +229,7 @@ const ComboDeals: React.FC<{ section: HomeSection; index?: number }> = ({ sectio
                                                     className="max-w-full max-h-full object-contain"
                                                 />
                                             </span>
+                                            <PointsBadge points={p.points} overlay className="!bottom-[18px] !left-[18px]" />
                                         </Link>
 
                                         {/* Info */}

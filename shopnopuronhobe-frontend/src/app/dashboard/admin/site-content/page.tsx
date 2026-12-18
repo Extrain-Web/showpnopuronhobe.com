@@ -46,6 +46,7 @@ const pHint: React.CSSProperties = { fontSize: '12px', color: '#98a2b3', margin:
    here double as the ?tab= value in the URL. Keep the two lists in sync. */
 const TABS = [
     { key: 'hero', label: 'Hero Slides', icon: FiImage },
+    { key: 'memberDashboard', label: 'Member Dashboard', icon: FiLayout },
     { key: 'navMenu', label: 'Navigation Menu', icon: FiMenu },
     { key: 'homeSections', label: 'Home Sections', icon: FiGrid },
     { key: 'contact', label: 'Contact Page', icon: FiPhone },
@@ -59,6 +60,7 @@ const TABS = [
 /* One line of context under each section title */
 const SECTION_HINT: Record<string, string> = {
     hero: 'The banner carousel at the top of your homepage',
+    memberDashboard: 'Scrolling text and the 3 banners on the member dashboard',
     navMenu: 'The green menu bar under the header',
     homeSections: 'Product sliders on the homepage',
     contact: 'Phone, email, address and business hours',
@@ -78,6 +80,7 @@ export default function SiteContentPage() {
     /* Which fields each section sends on save — also what "unsaved" compares. */
     const SECTION_FIELDS: Record<string, string[]> = {
         hero: ['heroSlides', 'heroSideBanners', 'heroSideBanner'],
+        memberDashboard: ['memberDashboard'],
         navMenu: ['navMenu'],
         homeSections: ['homeSections'],
         contact: ['contact'],
@@ -190,6 +193,7 @@ export default function SiteContentPage() {
 
             {/* Section content */}
             {activeTab === 'hero' && <HeroSlidesTab data={formData} setData={setFormData} onSave={handleSave} isSaving={isSaving} />}
+            {activeTab === 'memberDashboard' && <MemberDashboardTab data={formData} setData={setFormData} />}
             {activeTab === 'navMenu' && <NavMenuTab data={formData} setData={setFormData} />}
             {activeTab === 'homeSections' && <HomeSectionsTab data={formData} setData={setFormData} />}
             {activeTab === 'contact' && <ContactTab data={formData} setData={setFormData} />}
@@ -305,6 +309,54 @@ function ContactTab({ data, setData }: { data: any; setData: any }) {
                 {(c.tips || []).length === 0 && <p style={{ fontSize: '12px', color: '#bbb', textAlign: 'center', padding: '12px' }}>No tips added yet.</p>}
             </div>
 
+        </div>
+    );
+}
+
+/* ─── MEMBER DASHBOARD TAB ─── */
+const MEMBER_BANNERS = 3;
+function MemberDashboardTab({ data, setData }: { data: any; setData: any }) {
+    const m = data.memberDashboard || {};
+    const banners: any[] = m.banners || [];
+    const update = (patch: any) => setData((p: any) => ({ ...p, memberDashboard: { ...(p.memberDashboard || {}), ...patch } }));
+    const setBanner = (i: number, patch: any) => update({ banners: banners.map((b, x) => (x === i ? { ...b, ...patch } : b)) });
+
+    return (
+        <div>
+            <div style={card}>
+                <h3 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 4px' }}>Scrolling text</h3>
+                <p style={{ ...pHint, margin: '0 0 12px' }}>One line that scrolls at the very top of the member area. Leave it empty to show the site announcement.</p>
+                <input value={m.scrollText || ''} maxLength={500} onChange={e => update({ scrollText: e.target.value })} placeholder="Write the text members should see…" aria-label="Scrolling text" style={input} />
+            </div>
+
+            <div style={card}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+                    <div>
+                        <h3 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 4px' }}>Sliding banners ({banners.length}/{MEMBER_BANNERS})</h3>
+                        <p style={pHint}>Shown under the logo, one after another. With none here, the homepage hero banners are used.</p>
+                    </div>
+                    {banners.length < MEMBER_BANNERS && (
+                        <button onClick={() => update({ banners: [...banners, { imageUrl: '', link: '', active: true }] })} style={{ ...btnSmall, flexShrink: 0 }}><FiPlus size={13} /> Add</button>
+                    )}
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
+                    {banners.map((b, i) => (
+                        <div key={b._id || i} style={{ border: '1px solid #eef0f2', borderRadius: '10px', padding: '14px' }}>
+                            <SingleImageUploader label={`Banner ${i + 1}`} value={b.imageUrl || ''} onChange={(url: string) => setBanner(i, { imageUrl: url })} hint="Wide picture, e.g. 1600 × 600" />
+                            <div style={{ marginTop: '12px' }}>
+                                <label style={label}>Link when clicked <span style={{ fontWeight: 400, color: '#98a2b3' }}>(optional)</span></label>
+                                <input value={b.link || ''} onChange={e => setBanner(i, { link: e.target.value })} placeholder="/products" style={input} />
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px' }}>
+                                <label style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer' }}>
+                                    <input type="checkbox" checked={b.active !== false} onChange={e => setBanner(i, { active: e.target.checked })} /> Show
+                                </label>
+                                <button onClick={() => update({ banners: banners.filter((_, x) => x !== i) })} style={btnDanger} aria-label={`Remove banner ${i + 1}`}><FiTrash2 size={13} /></button>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
         </div>
     );
 }

@@ -15,6 +15,7 @@ import ProductReviews from '@/components/products/ProductReviews';
 import ShopProductCard from '@/components/shared/ShopProductCard';
 import ShopSectionHeader from '@/components/shared/ShopSectionHeader';
 import { useAppDispatch, useAppSelector } from '@/redux';
+import PointsBadge from '@/components/shared/PointsBadge';
 import { addToCart } from '@/redux/slices/cartSlice';
 import { toggleWishlist } from '@/redux/slices/wishlistSlice';
 import { openCartModal } from '@/redux/slices/uiSlice';
@@ -178,6 +179,7 @@ export default function ProductDetailsPage() {
         mrp: original || price,
         image: activeVariant?.images?.[0] || gallery[activeImage] || product.thumbnail || '',
         category: categoryName || 'General',
+        points: product.points,
         quantity,
         ...(selectedColor ? { color: selectedColor } : {}),
         ...(selectedSize ? { size: selectedSize } : {}),
@@ -198,6 +200,7 @@ export default function ProductDetailsPage() {
             mrp: original || price,
             image: product.thumbnail || gallery[activeImage] || '',
             category: categoryName || 'General',
+            points: product.points,
             rating: 0,
         }));
         toast.success(inWishlist ? 'Removed from wishlist' : 'Added to wishlist');
@@ -300,6 +303,13 @@ export default function ProductDetailsPage() {
                                     </>
                                 )}
                             </div>
+
+                            {product.points > 0 && (
+                                <div className="mt-3 flex items-center gap-2 flex-wrap text-[13.5px] text-gray-600">
+                                    <PointsBadge points={product.points} className="!text-[13px] !px-2.5 !py-1.5" />
+                                    <span>added to your account for each one, after delivery</span>
+                                </div>
+                            )}
 
                             <hr className="my-5 border-gray-200" />
 
