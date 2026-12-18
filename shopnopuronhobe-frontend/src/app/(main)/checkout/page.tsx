@@ -54,7 +54,7 @@ const labelClass =
     "block text-xs font-medium text-gray-600 mb-1.5";
 
 const CheckoutPage = () => {
-    const { items, totalPrice } = useAppSelector((state) => state.cart);
+    const { items, totalPrice, isHydrated } = useAppSelector((state) => state.cart);
     const { user, isAuthenticated } = useAppSelector((state) => state.auth);
     const router = useRouter();
     const dispatch = useAppDispatch();
@@ -129,9 +129,10 @@ const CheckoutPage = () => {
     const orderPlacedRef = useRef(false);
 
     useEffect(() => {
-        // Straight home — /cart only bounces back here now
-        if (!orderPlacedRef.current && items.length === 0) router.push('/');
-    }, [items, router]);
+        // Straight home — /cart only bounces back here now. On a refresh the cart is
+        // empty until it has been read back, so wait for that first.
+        if (isHydrated && !orderPlacedRef.current && items.length === 0) router.push('/');
+    }, [isHydrated, items, router]);
 
     // GA4: begin_checkout â€” fires once when the page first has items.
     const beganCheckoutRef = useRef(false);

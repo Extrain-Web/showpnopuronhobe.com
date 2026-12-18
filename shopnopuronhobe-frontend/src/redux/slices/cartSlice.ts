@@ -19,10 +19,12 @@ interface CartState {
     items: CartItem[];
     totalQuantity: number;
     totalPrice: number;
+    /** False until the saved cart has been read on boot — an empty cart means nothing before that. */
+    isHydrated: boolean;
 }
 
 // Load cart from localStorage
-const loadCartFromStorage = (): CartState => {
+const loadCartFromStorage = (): Omit<CartState, 'isHydrated'> => {
     if (typeof window === 'undefined') {
         return { items: [], totalQuantity: 0, totalPrice: 0 };
     }
@@ -58,6 +60,7 @@ const initialState: CartState = {
     items: [],
     totalQuantity: 0,
     totalPrice: 0,
+    isHydrated: false,
 };
 
 const calculateTotals = (items: CartItem[]) => {
@@ -148,6 +151,7 @@ const cartSlice = createSlice({
             state.items = stored.items;
             state.totalQuantity = stored.totalQuantity;
             state.totalPrice = stored.totalPrice;
+            state.isHydrated = true;
         },
     },
 });
